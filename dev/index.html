@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../img/icon.webp">
+<title>おたらん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 明るく親しみやすいが、売り込み先の運営が「ちゃんと動く製品」と感じる仕上げ
+   IDEA: 展示会ブースに並んだ3台のスマホと運営PC。1台を触ると他が反応する
+   PICTURE: 動く3画面（お客・スタッフ・メンバー）そのもの
+   COLOUR and TYPE: 推しピンク #E8487D 主役、プラム #2A1F2D、紫アクセント。Zen Maru Gothic＋Noto Sans JP
+   LAYOUT: 上に3画面のステージ、下に管理画面、最後に他方式との違い */
+:root{color-scheme:light dark;--bg:light-dark(#FFF6F9,#1B1220);--ink:light-dark(#2A1F2D,#F6EEF3);--sub:light-dark(#5E5162,#C9BCCB);--card:light-dark(#FFFFFF,#281C2E);--line:light-dark(#F0CADA,#4A3550);--pink:#E8487D;--deep:light-dark(#B0124F,#FF8DB3);--band:light-dark(#2A1F2D,#120B16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Zen Maru Gothic',sans-serif;line-height:1.2;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #E2D3DD;background:#fff;color:#2A1F2D;font-weight:700;cursor:pointer}
+.btn:hover{border-color:#E8487D;color:#B0124F}.btn.pri:hover,.btn.danger:hover{filter:brightness(1.06);color:#fff}
+.panel,#pC,#pS,#pM{color-scheme:light}
+.fixf input,.fixf select,.audf select,.staffsel select{background:#fff;color:#2A1F2D}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>window.OTARAN_CONFIG = {"liffId": "2013129886-azSvigVU", "api": "https://qojvvdxkjpxtbeqtwooc.supabase.co/functions/v1/otaran", "liffIdDev": "2013129886-azSvigVU"};</script>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body data-mode="boot">
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.top h1{font-size:clamp(28px,4vw,42px);font-weight:900}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand img{width:clamp(150px,18vw,200px);height:auto;display:block}.brand span{font-size:clamp(22px,3vw,32px)}
+.top p{margin:6px 0 0;color:var(--sub);max-width:60ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctrl label{font-size:14px;color:var(--sub)}
+.ctrl select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px}
+.datechip{font-size:14px;font-weight:700;padding:10px 14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);white-space:nowrap}
+.seg{display:none;gap:6px;margin-bottom:16px;overflow-x:auto}
+.seg button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;justify-items:center}
+.unit{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.who{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+.who i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.phone{width:min(340px,100%);height:640px;border:10px solid #1E1622;border-radius:42px;background:#F4F1F6;color:#2A1F2D;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 48px -24px rgba(80,20,50,.45)}
+.note{font-size:13px;color:var(--sub);text-align:center;max-width:300px}
+@media(max-width:1020px){.seg{display:flex}.stage{grid-template-columns:minmax(0,1fr)}.unit[hidden-m]{display:none}}
+</style>
+<style>
+.lhead{background:#06C755;color:#fff;padding:14px 16px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.lhead small{font-weight:500;opacity:.9}
+.scr{flex:1;overflow-y:auto;padding:14px}
+.rich{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #E2DBE6;background:#fff}
+.rich button{min-height:56px;border:0;background:#fff;font-size:13px;font-weight:700;color:#5E5162;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rich button[aria-pressed=true]{color:#B0124F;background:#FFF0F5}
+.mcard{border-radius:20px;padding:16px;color:#fff;position:relative;overflow:hidden;min-height:196px}
+.mcard .lv{display:inline-block;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px}
+.mcard h3{font-size:26px;margin:6px 0 4px;font-weight:900}
+.mcard img{position:absolute;right:4px;bottom:0;height:186px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.mcard .meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:60%;margin-top:8px;position:relative;z-index:2}
+.mcard .mbox{display:flex;align-items:baseline;gap:8px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.75);border-radius:12px;padding:5px 12px;max-width:100%;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.mcard .mbox span{font-size:11px;font-weight:700;opacity:.95;white-space:nowrap}
+.mcard .mbox b{font-size:19px;font-weight:900;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard.lv4 .mbox{border-color:#E6ECF8;background:rgba(230,236,248,.22)}
+.mcard.lv5 .mbox{border-color:#F2C14E;background:rgba(255,236,170,.2);box-shadow:0 0 10px rgba(242,193,78,.35)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:#fff;border-radius:14px;padding:10px 12px}
+.stat span{font-size:12px;color:#5E5162;display:block}.stat b{font-size:20px;font-family:'Zen Maru Gothic',sans-serif}
+.bar{height:10px;border-radius:999px;background:#E6DFEA;overflow:hidden}.bar i{display:block;height:100%;background:#E8487D;transition:width .6s}
+.next{font-size:13px;color:#5E5162;margin:6px 0 12px}
+.voice{background:#fff;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.voice svg{flex:none}
+.bub{max-width:88%;background:#fff;border-radius:4px 16px 16px 16px;padding:10px 12px;font-size:14px;margin-bottom:10px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.bub .t{font-size:11px;color:#8A7E8D;margin-top:4px}
+.flex{border-radius:14px;overflow:hidden;background:#fff;margin-bottom:10px;max-width:92%}
+.flex .hd{padding:12px;color:#fff;display:flex;gap:10px;align-items:center}
+.flex .hd img{height:64px}
+.flex .bd{padding:10px 12px;font-size:14px}
+.hist{list-style:none;margin:0;padding:0}.hist li{display:flex;justify-content:space-between;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.celebrate{position:absolute;inset:0;background:rgba(30,22,34,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:20px;z-index:5;animation:fade .3s}
+.celebrate img{height:230px;animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+.celebrate h3{font-size:28px;font-weight:900}
+.celebrate p{margin:0;font-size:15px}
+.conf{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}
+@keyframes pop{from{transform:scale(.4) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+@keyframes fall{to{transform:translateY(680px) rotate(540deg);opacity:.2}}
+</style>
+<style>
+.shead{background:#2E6DA4;color:#fff;padding:14px 16px 12px;font-weight:700}
+.shead small{display:block;font-weight:500;opacity:.9}
+.search{width:100%;min-height:44px;border-radius:12px;border:1.5px solid #CFC6D3;background:#fff;padding:0 12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.row .nm{flex:1;font-size:15px}.row .nm small{display:block;font-size:12px;color:#5E5162}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.plus{min-height:44px;min-width:76px;border:0;border-radius:12px;background:#C2185B;color:#fff;font-weight:700}
+.plus.done{background:#E6DFEA;color:#5E5162}
+.undo{border:0;background:none;color:#2E6DA4;font-size:12px;text-decoration:underline;min-height:32px}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:#2A1F2D;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;z-index:6;animation:fade .2s}
+.mhead{color:#fff;padding:14px 16px 12px;font-weight:700}
+.mhead small{display:block;font-weight:500;opacity:.9}
+.sec{font-size:13px;font-weight:700;color:#5E5162;margin:4px 0 8px}
+.fcard{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.fcard .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.badge{font-size:11px;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.fcard .m{font-size:13px;color:#4A3D4D;margin:6px 0 8px}
+.memo{display:flex;gap:6px}.memo input{flex:1;min-height:40px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 10px;font-size:16px;background:#fff}
+.mtag{display:inline-block;font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;margin-right:6px;color:#fff;vertical-align:1px}
+.mtag.info{background:#2E6DA4}.mtag.talk{background:#B7791F}.mtag.note{background:#E8487D}
+.memo.info input{border-color:#8DB8E2;background:#F3F8FD}.memo.info button{background:#2E6DA4}
+.memo.talk input{border-color:#E6C27A;background:#FFFBF0}.memo.talk button{background:#B7791F}
+.hist.infol li{background:#EAF3FC;border-left:4px solid #2E6DA4}
+.hist.talkl li{background:#FFF7E3;border-left:4px solid #D69E2E}
+.hist.notel li{background:#FDEEF4;border-left:4px solid #E8487D}
+.mconf{gap:6px;text-align:left;align-items:flex-start}.mconf .mcbody{margin:4px 0;width:100%;padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.5;word-break:break-all}
+.mconf.info .mcbody{background:#EAF3FC;border-left:4px solid #2E6DA4}.mconf.talk .mcbody{background:#FFF7E3;border-left:4px solid #D69E2E}
+.res .mtag{color:#fff;font-size:12px;padding:2px 10px}.mconf>b{align-self:center}
+.mcwarn{margin:0;font-size:12px;font-weight:700;color:#B0124F;background:#FFF0F3;border-radius:10px;padding:8px 10px}
+.memo button{min-height:40px;border:0;border-radius:10px;background:#6A4FB8;color:#fff;font-weight:700;padding:0 12px;font-size:14px}
+.empty{font-size:13px;color:#5E5162;background:#fff;border-radius:14px;padding:14px;text-align:center}
+</style>
+<style>
+.admin{background:var(--band);color:#F6EEF3}
+.admin h2{font-size:clamp(26px,3vw,36px);font-weight:900}
+.admin .lead{color:#D8C8DA;margin:6px 0 24px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#372A3D;border-radius:16px;padding:14px 16px}
+.kpi span{font-size:13px;color:#D8C8DA}.kpi b{display:block;font-size:clamp(26px,3vw,34px);font-family:'Zen Maru Gothic',sans-serif}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.panel{background:#FFFFFF;color:#2A1F2D;border-radius:18px;padding:18px}
+.panel h3{font-size:18px;margin-bottom:12px}
+.rbar{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+.rbar .tr{height:14px;background:#F1EAF3;border-radius:999px;overflow:hidden}.rbar .tr i{display:block;height:100%;border-radius:999px;transition:width .5s}
+.rbar b{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid #EFE6F1;text-align:left;white-space:nowrap}
+th{font-size:12px;color:#5E5162;font-weight:700}
+td.n{text-align:right}
+.scroll{overflow-x:auto}
+.th-set{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.th-set label{font-size:12px;color:#5E5162;display:flex;flex-direction:column;gap:4px}
+.th-set input{min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;width:100%;background:#fff}
+.msgs label{display:block;font-size:12px;color:#5E5162;margin:10px 0 4px}
+.msgs input{width:100%;min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 10px;background:#fff}
+.log{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto}
+.log li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EFE6F1;font-size:14px}
+.hint{font-size:13px;color:#5E5162;margin:8px 0 0}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.th-set{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<style>
+.qrbox{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px;margin-top:12px;font-size:13px}
+.qrbox span{color:#5E5162}
+.rk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:8px;border:2px solid transparent}
+.rk img{height:64px;width:44px;object-fit:contain}.rk .rt{flex:1;font-size:14px}.rk .rt span{display:block;font-size:12px;color:#5E5162}
+.rk em{font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
+.rk.now{border-color:#E8487D}.rk.now em{color:#B0124F}.rk.lock img{filter:grayscale(1);opacity:.45}.rk.lock em{color:#5E5162}.rk.got em{color:#2E7DBF}
+.regw h3{font-size:22px;margin-bottom:6px}.regw p{font-size:14px;margin:0 0 12px}
+.chips{display:flex;gap:8px;margin-bottom:12px}.chip{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--c);background:#fff;color:#2A1F2D;font-weight:700}
+.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.agree{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:4px 0 12px}.agree input{width:22px;height:22px;flex:none;margin-top:2px}
+.perk{display:inline-block;font-size:12px;font-weight:700;color:#B0124F;margin-top:4px}
+.celebrate .perk{color:#FFD0E0}
+.flex .t,.bub .t{font-size:11px;color:#8A7E8D;margin-top:4px}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.sum div{background:#fff;border-radius:12px;padding:8px 12px}.sum span{display:block;font-size:12px;color:#5E5162}.sum b{font-size:20px;font-family:'Zen Maru Gothic',sans-serif}
+.scanb{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#2E6DA4;border-color:#2E6DA4;color:#fff;margin-bottom:12px;min-height:52px}
+.scanov{position:absolute;inset:0;background:rgba(20,14,24,.88);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;padding:20px;text-align:center;animation:fade .2s}
+.frame{width:180px;height:180px;border:3px solid #fff;border-radius:18px;position:relative;overflow:hidden}.frame i{position:absolute;left:0;right:0;height:3px;background:#5FD3FF;animation:sweep 1.1s linear infinite}
+@keyframes sweep{from{top:0}to{top:100%}}
+.res{background:#fff;color:#2A1F2D;border-radius:20px;padding:16px;width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
+.res img{height:120px}.res b{font-size:20px}.res span{font-size:13px;color:#5E5162}.res .small{font-size:13px;margin:0;color:#B0124F}
+button.fcard{display:block;width:100%;text-align:left;border:0;font:inherit;color:#2A1F2D}
+.fcard .h,.fcard .m,.fcard .more{display:flex}.fcard .m{display:block}.fcard .more{font-size:13px;font-weight:700;color:#6A4FB8;margin-top:4px}
+.back{border:0;background:none;color:#6A4FB8;font-weight:700;min-height:40px;padding:0;margin-bottom:6px}
+.dtop{border-radius:16px;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:4px}.dtop img{height:90px}.dtop h3{font-size:24px;margin-top:4px}
+.thr{display:grid;grid-template-columns:8em 6em minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px;font-size:14px}
+.thr label{font-size:12px;color:#5E5162;display:flex;flex-direction:column;gap:4px}
+.thr input{min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;width:100%;background:#fff}
+td.wrapc{white-space:normal;min-width:10em;font-size:13px}
+@media(max-width:520px){.thr{grid-template-columns:minmax(0,1fr) 5.5em}.thr label:last-child{grid-column:1/-1}}
+</style>
+<style>
+.chgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.chb{border:2px solid #E2DBE6;background:#fff;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#2A1F2D;min-height:44px}
+.chb img{height:58px;width:100%;object-fit:contain}.chb[aria-pressed=true]{border-color:#E8487D;background:#FFF0F5}
+.oldbox{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.small2{font-size:12px;color:#5E5162;margin:4px 0}
+.restb{width:100%;margin-bottom:14px;background:#fff;border:1.5px dashed #E8487D;color:#B0124F}
+.mailbox{background:#fff;border:1px solid #F0CADA;border-radius:14px;padding:12px;margin:10px 0;font-size:13px}
+.mailbox .mh{font-size:11px;color:#5E5162;border-bottom:1px solid #F0CADA;padding-bottom:6px;margin-bottom:8px}
+.mailbox .code{font-size:26px;font-weight:900;letter-spacing:.2em;color:#2A1F2D}
+.repbox{background:#fff;border-radius:14px;padding:12px;margin-top:14px;border:1.5px dashed #E8487D}.repbox>b{font-size:15px}
+.aud{width:100%;border-collapse:collapse;font-size:13px}.aud th{font-size:12px;color:#5E5162;text-align:left;padding:6px 8px;border-bottom:1px solid #EFE6F1;position:sticky;top:0;background:#fff}.aud td{padding:7px 8px;border-bottom:1px solid #EFE6F1;vertical-align:top}
+.aud tr.ng td{background:#FFF0F3}.aud tr.fix td{background:#EEF8F0}.rb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}.rb.ok{background:#EFE6F1;color:#5E5162}.rb.ng{background:#B0124F;color:#fff}.rb.fix{background:#06A045;color:#fff}
+.audwrap{max-height:340px;overflow:auto;border:1px solid #EFE6F1;border-radius:12px}
+.rep{border:1px solid #F0CADA;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}.rep .rl{font-size:12px;margin:8px 0;padding:8px;background:#FBF3F7;border-radius:10px;list-style:none}.rep .rl li{padding:2px 0}
+.fixf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fixf label{font-size:12px;color:#5E5162;display:flex;flex-direction:column;gap:4px}.fixf input,.fixf select,.audf select{font:inherit;font-size:14px;padding:8px;border:1px solid #D8C8DA;border-radius:10px}.fixf .wide{grid-column:1/-1}
+.audf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.staffsel{display:flex;align-items:center;gap:8px;font-size:12px;color:#5E5162;margin-bottom:8px}.staffsel select{font:inherit;font-size:13px;padding:6px 8px;border-radius:10px;border:1px solid #D8C8DA}
+.kcb{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1.5px solid #E8487D;color:#B0124F}
+.kcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.kcgrid figure{margin:0;background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.kcgrid img{width:100%;aspect-ratio:1;display:block}.kcgrid figcaption{font-size:12px;font-weight:700}.kcgrid .btn{width:100%;font-size:13px;padding:8px}
+.rerr{font-size:13px;color:#B0124F;font-weight:700;margin:6px 0}
+.claimbox{background:#FFF6DC;border:1.5px solid #F2C14E;border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.photo{display:flex;gap:10px;align-items:center;margin-bottom:6px}.photo input{font-size:13px;flex:1}
+.ph{width:64px;height:64px;border-radius:50%;background:#E6DFEA;display:flex;align-items:center;justify-content:center;font-size:11px;color:#5E5162;overflow:hidden;flex:none}.ph img{width:100%;height:100%;object-fit:cover}
+.who2{display:flex;align-items:center;gap:8px}.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#F1EAF3}.av.ch{object-fit:contain}
+.dtop .face{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff}
+.cl{border-top:1px solid #EFE6F1;padding:12px 0;display:grid;gap:8px;font-size:14px}.cl span{color:#5E5162;font-size:13px}
+.clf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.clf label{font-size:12px;color:#5E5162;display:flex;flex-direction:column;gap:4px}
+.clf input{min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;background:#fff;width:100%}
+.clb{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<style>
+.grpSet{display:flex;flex-direction:column;gap:14px}
+.gbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;align-items:end;border:1.5px solid #F0CADA;border-radius:16px;padding:12px;background:#FFFBFD}
+.ghead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ghead .sec2{margin:0}
+.ghead input{min-height:42px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 10px;background:#fff;color:#2A1F2D;font-weight:700;font-size:16px;min-width:220px}
+.cnt2{font-size:12px;color:#5E5162}
+#addGrp{align-self:flex-start}
+.gsub{margin:2px 0 4px;font-size:11px;font-weight:700;color:#5E5162}
+.grpSet .sec2{grid-column:1/-1;font-size:12px;color:#5E5162}
+.grpSet #oshiDays{grid-column:1/-1;max-width:160px;min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 10px;background:#fff}
+.grpSet #grpName{grid-column:1/-1;max-width:420px;min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 10px;background:#fff}
+.mrow{display:flex;gap:8px;align-items:center;border:1.5px solid #EFE6F1;border-radius:12px;padding:6px 10px}
+.mrow input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;flex:none}
+.mrow input:not([type]){flex:1;min-height:40px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;background:#fff;min-width:0}
+.mrow .cnt{font-size:12px;color:#5E5162;white-space:nowrap}
+.dot2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+td small{color:#5E5162;font-size:12px}
+</style>
+<style>
+.banbox{background:#fff;border-radius:16px;padding:24px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:40px}
+.banbox b{font-size:18px;color:#B0124F}.banbox p{margin:0;font-size:14px;color:#5E5162}
+.banb{display:inline-block;background:#B0124F;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.banline{margin:0;color:#B0124F;font-weight:700;font-size:14px}
+.btn.danger{background:#B0124F;border-color:#B0124F;color:#fff}
+.banf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.banf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5E5162}.banf .wide{grid-column:1/-1}
+.banf select,.banf input{min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;background:#fff;width:100%}
+#banList li{gap:10px}
+</style>
+<style>
+.mcard{isolation:isolate}
+.mcard .cardbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:overlay;opacity:.9;z-index:-1;pointer-events:none}
+.mcard.lv4{box-shadow:inset 0 0 0 3px rgba(255,255,255,.75)}
+.mcard.lv5{box-shadow:inset 0 0 0 3px #F2D27A,0 0 0 2px #C99A1E,0 10px 24px -8px rgba(201,154,30,.6)}
+.mcard .shine{display:none}
+.mcard.lv4 .shine,.mcard.lv5 .shine{display:block;position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:250% 100%;animation:shine 4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+/* Lv4 silver holo / Lv5 gold */
+.mcard .holo,.mcard .sp,.mcard .crown,.mcard .tier{display:none}
+.mcard.lv4,.mcard.lv5{min-height:206px}
+.mcard.lv4{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),inset 0 0 0 5px rgba(205,215,235,.55),0 0 0 2px #C9D2E3,0 10px 26px -8px rgba(120,140,200,.55)}
+.mcard.lv4 .holo,.mcard.lv5 .holo{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:soft-light;background-size:300% 300%;animation:holo 6s ease-in-out infinite alternate}
+.mcard.lv4 .holo{background-image:linear-gradient(120deg,#ff9ad5,#9ad8ff,#c3ffb5,#fff59a,#d1a8ff,#ff9ad5);opacity:.5}
+.mcard.lv5 .holo{background-image:linear-gradient(120deg,#fff3b0,#f2c14e,#fff,#e0a526,#fff3b0);opacity:.7}
+@keyframes holo{from{background-position:0% 50%}to{background-position:100% 50%}}
+.mcard.lv5{box-shadow:inset 0 0 0 2px #FFF2C2,inset 0 0 0 6px #E0B341,inset 0 0 0 7px rgba(120,80,0,.35),0 0 0 2px #B8860B,0 0 22px 2px rgba(242,193,78,.55);animation:goldpulse 3s ease-in-out infinite}
+@keyframes goldpulse{0%,100%{box-shadow:inset 0 0 0 2px #FFF2C2,inset 0 0 0 6px #E0B341,inset 0 0 0 7px rgba(120,80,0,.35),0 0 0 2px #B8860B,0 0 14px 0 rgba(242,193,78,.45)}50%{box-shadow:inset 0 0 0 2px #FFF2C2,inset 0 0 0 6px #E0B341,inset 0 0 0 7px rgba(120,80,0,.35),0 0 0 2px #B8860B,0 0 28px 4px rgba(242,193,78,.75)}}
+.mcard.lv4 .sp,.mcard.lv5 .sp{display:block;position:absolute;width:14px;height:14px;pointer-events:none;z-index:1;animation:twinkle 2.4s ease-in-out infinite}
+.mcard .sp::before{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
+.mcard.lv5 .sp::before{background:#FFF4C8;filter:drop-shadow(0 0 5px #F2C14E)}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.mcard .tier{position:absolute;left:16px;bottom:14px;font-size:10px;font-weight:900;letter-spacing:.14em;padding:3px 9px;border-radius:999px;z-index:2}
+.mcard.lv4 .tier{display:block;background:linear-gradient(135deg,#fff,#cfd8ea,#fff);color:#4A5470;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.mcard.lv5 .tier{display:block;background:linear-gradient(135deg,#FFF3B0,#E0A526,#FFF3B0);color:#5A3B00;box-shadow:0 2px 8px rgba(184,134,11,.5)}
+.mcard.lv5 .crown{display:inline-block;width:26px;height:20px;margin-right:4px;vertical-align:-2px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.mcard.lv5 h3 .rn{background:linear-gradient(180deg,#FFFBEA 15%,#FFE08A 60%,#F2B92E 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px rgba(60,35,0,.8)) drop-shadow(0 0 8px rgba(255,210,90,.55))}
+.mcard.lv4 h3 .rn{background:linear-gradient(180deg,#FFFFFF 30%,#E6ECF8 70%,#C9D3E8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px rgba(20,25,60,.75)) drop-shadow(0 0 8px rgba(220,230,255,.6))}
+</style>
+<style>
+.anah{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.anah h3{margin:0}
+.anac{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#5E5162}
+.anac select{min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;background:#fff}
+.kpi2s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.heat{display:inline-block;min-width:26px;padding:2px 6px;border-radius:8px;background:rgba(232,72,125,var(--a));color:#2A1F2D;font-weight:700}
+td.warn{color:#B0124F;font-weight:900}
+#anaPanel table th,#anaPanel table td{padding-left:6px;padding-right:6px}
+.kpi2{background:#FBF3F7;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kpi2 span{font-size:12px;color:#5E5162}.kpi2 b{font-size:22px;font-family:'Zen Maru Gothic',sans-serif;white-space:nowrap}
+.kpi2 small{font-size:11px;color:#5E5162}.kpi2 small.up{color:#1F7A4D}.kpi2 small.down{color:#B0124F}
+.mb,.mbh{display:grid;grid-template-columns:3em minmax(0,1fr) 3.6em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:13px;padding:4px 6px;border-radius:8px}
+.mbh{font-size:11px;color:#5E5162}.mb.on{background:#FBF3F7;font-weight:700}
+.tr2{height:12px;background:#F1EAF3;border-radius:999px;overflow:hidden}.tr2 i{display:block;height:100%;background:#7B61C9;border-radius:999px}.tr2.s i{background:#E8487D}
+.mb b{text-align:right;white-space:nowrap}
+.prices{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px;border-top:1px solid #EFE6F1;padding-top:12px}
+.prices label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5E5162}.prices input{min-height:44px;width:140px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;background:#fff}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}.chk>span{white-space:nowrap}.chk .cki{width:56px;height:32px;border:1.5px solid #CFC6D3;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:#fff;color:#2A1F2D;padding:0 2px}.chk b{min-width:2.6em;text-align:center}
+.stp{width:32px;height:32px;border-radius:8px;border:1.5px solid #CFC6D3;background:#fff;font-weight:700;padding:0}
+@media(max-width:860px){.kpi2s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.cmp h2{font-size:clamp(24px,3vw,34px);font-weight:900;margin-bottom:16px}
+.cmp table{background:var(--card);border-radius:18px;overflow:hidden;font-size:15px;color:var(--ink)}
+.cmp th,.cmp td{padding:14px 16px;border-bottom:1px solid var(--line);white-space:normal;vertical-align:top}
+.cmp th{color:var(--sub);font-size:13px}
+.cmp td:first-child{font-weight:700;width:22%}
+.cmp .us{background:light-dark(#FFF0F5,#3A1F33);font-weight:700;color:var(--deep)}
+</style>
+<style>
+.ngp{margin-top:20px}.ngp textarea{width:100%;min-height:88px;border:1.5px solid #CFC6D3;border-radius:10px;padding:8px 10px;background:#fff;font-size:16px}
+.al{border-top:1px solid #EFE6F1;padding:12px 0;display:grid;gap:8px}.alh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}.alh span{color:#5E5162;font-size:13px}
+.snap{max-width:300px;border:6px solid #1E1622;border-radius:18px;overflow:hidden;background:#F4F1F6;font-size:13px}
+.snh{color:#fff;font-weight:700;padding:8px 10px;font-size:12px}.snb{background:#fff;margin:8px;border-radius:10px;padding:10px;line-height:1.6}.snf{font-size:11px;color:#5E5162;padding:0 10px 8px}
+mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
+.alw{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;align-items:center}.alw span{background:#FCE4EC;color:#B0124F;border-radius:999px;padding:2px 10px;font-weight:700}
+.ngNotice{position:fixed;right:16px;bottom:16px;z-index:50;background:#B0124F;color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;max-width:320px;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:fade .2s}
+.ngNotice a{color:#fff;font-weight:700}.ngNotice[hidden]{display:none}
+.bub.me{margin-left:auto;background:#A6E88A;border-radius:16px 4px 16px 16px}
+.note2{margin-top:12px}
+</style>
+<style>
+.app-pane{display:none;justify-content:center;background:var(--bg)}
+body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] #paneM{display:flex}
+.app-pane .phone{width:100%;max-width:560px;height:100dvh;border:0;border-radius:0;box-shadow:none}
+#adminWrap,#opsWrap{display:none}body[data-mode=admin] #adminWrap{display:block}body[data-mode=ops] #opsWrap{display:block}
+#boot{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#FFF6F9;color:#2A1F2D;text-align:center;padding:24px}#boot[hidden]{display:none}
+#modeBar{position:fixed;bottom:76px;right:8px;z-index:40;display:flex;gap:4px;background:rgba(255,255,255,.94);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.18)}#modeBar:empty{display:none}
+#modeBar button{min-height:36px;padding:0 12px;border-radius:999px;border:0;background:transparent;font-size:13px;font-weight:700;color:#2A1F2D}
+#modeBar button[aria-pressed=true]{background:#2A1F2D;color:#fff}
+.gtoast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(92vw,480px);background:#2A1F2D;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.gtoast[hidden]{display:none}
+.qrc{width:96px;height:96px;background:#fff;flex:none}.qrc svg{width:100%;height:100%;display:block}
+.linkb{background:none;border:0;color:#B0124F;text-decoration:underline;font-size:14px;min-height:44px;cursor:pointer;padding:0 4px}
+.code{font-family:ui-monospace,monospace;letter-spacing:.08em;background:#FFF0F5;color:#2A1F2D;padding:1px 6px;border-radius:6px}
+.ob{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.opsh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.opsmap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:10px}
+.opsmap .on{grid-column:span 3;border:1.5px solid #E2D3DD;border-radius:12px;padding:10px 6px;text-align:center;font-weight:700;font-size:13px;line-height:1.8;background:#fff;color:#2A1F2D}
+.opsmap .wide{grid-column:span 12}.opsmap .dark{background:#2A1F2D;color:#fff}.opsmap .third{grid-column:span 4}
+</style>
+<div id="boot"><div><img src="../img/logo.webp" alt="おたらん" style="width:160px"><p>読み込み中…</p></div></div>
+<nav id="modeBar" aria-label="画面の切り替え"></nav>
+<div id="paneC" class="app-pane"><div class="phone" id="pC"></div></div>
+<div id="paneS" class="app-pane"><div class="phone" id="pS"></div></div>
+<div id="paneM" class="app-pane"><div class="phone" id="pM"></div></div>
+<div id="adminWrap">
+<section class="band admin"><div class="wrap">
+  <h2>運営の管理画面（PC）</h2>
+  <p class="lead">お客・スタッフ・メンバーの操作がここに集まります。ランクの基準や、ランクアップ時に届くメッセージも運営が決められます。</p>
+  <div class="panel" style="margin-bottom:20px"><h3>グループとメンバー（複数グループ・メンバーカラー）</h3><div id="grpSet" class="grpSet"></div><p class="hint">グループはいくつでも追加できます。色を変えると、会員証・メンバー画面・スタッフ画面の色がその場で変わります。スタッフ画面では公演のグループを選ぶと、そのグループのお客だけが並びます。</p></div>
+  <div class="panel" id="peoplePanel" style="margin-bottom:20px"><h3>スタッフ・メンバーの登録（招待コード）</h3>
+<div class="grid2" style="gap:16px"><div><h4 style="margin:0 0 8px">スタッフ</h4><ul class="log" id="staffList"></ul>
+<div class="banf" style="margin-top:10px"><label>名前<input id="newStaffName" placeholder="例：受付 たなか"></label><label>役割<select id="newStaffRole"><option value="staff">受付</option><option value="admin">管理者</option></select></label><button class="btn pri" id="addStaff">招待コードを作る</button></div></div>
+<div><h4 style="margin:0 0 8px">メンバー</h4><ul class="log" id="memList"></ul></div></div>
+<p class="hint">招待コードを本人に伝え、公式LINEのメニューから会員証を開き「スタッフ・メンバーの方はこちら」で入れてもらいます。スマホをなくしたときは「無効にする」を押してください。</p>
+<button class="btn" id="richBtn">公式LINEの下のメニューを設定する</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel" id="anaPanel" style="margin-bottom:20px">
+    <div class="anah"><h3>データ分析（月ごと）</h3><div class="anac"><label for="anaGrp">グループ</label><select id="anaGrp"></select><label for="anaMonth">表示する月</label><select id="anaMonth"></select><button class="btn pri" id="csvBtn">月次データをCSVで保存</button></div></div>
+    <p class="hint" id="anaMsg" role="status" style="margin:0 0 10px">金額は下の単価で計算します。使った金額はランクには使いません。</p>
+    <div class="kpi2s" id="anaKpi"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div><h3 style="font-size:16px">月ごとの来場と売上（6か月）</h3><div class="mbh"><span></span><span>来場（のべ）</span><span></span><span>売上</span><span></span></div><div id="anaBars"></div>
+        <h3 style="font-size:16px;margin-top:14px">推し変で離れた人数（6か月・メンバー別）</h3><div class="scroll"><table id="anaOsh"></table></div>
+        <p class="hint" style="margin:6px 0 0">数だけを出し、お客の名前は出しません。特典会での対応やSNSの見直しなど、演者への指導やフォローの材料に使えます。</p></div>
+      <div><h3 style="font-size:16px">メンバー別（選んだ月）</h3><div class="scroll"><table><thead><tr><th>メンバー</th><th class="n" title="このメンバーを推している人数">推し</th><th class="n">来た人</th><th class="n">のべ</th><th class="n">チェキ</th><th class="n">チェキ売上</th><th class="n" title="推し変でこのメンバーに来た人数">推し変＋</th><th class="n" title="推し変でこのメンバーから離れた人数">推し変−</th></tr></thead><tbody id="anaMem" class="tight"></tbody></table></div>
+      <h3 style="font-size:16px;margin-top:14px">30日以上来ていない人（声かけ候補）</h3><ul class="log" id="anaDorm" style="max-height:150px"></ul></div>
+    </div>
+    <div class="prices"><label>チケット代（1回）<input id="pTicket" type="number" min="0" inputmode="numeric"></label><label>チェキ単価（1枚）<input id="pCheki" type="number" min="0" inputmode="numeric"></label><p class="hint" style="margin:0">スタッフ画面で「＋1」のあとにチェキの枚数を入れると、売上に入ります。</p></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>会員一覧</h3>
+      <div class="scroll"><table><thead><tr><th>名前</th><th>推し</th><th>ランク</th><th class="n">来た回数</th><th>前回</th><th>初めて</th><th>最新メモ</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h3>ランク別の人数</h3>
+      <div id="rbars"></div>
+      <h3 style="margin-top:20px">来場の記録</h3>
+      <ul class="log" id="log"></ul>
+      <h3 style="margin-top:20px">会員証の復活（LINEの入れ直し）</h3>
+      <ul class="log" id="rlog"></ul>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel">
+      <h3>ランクの基準と特典</h3>
+      <div id="thSet"></div>
+      <p class="hint">回数を変えると、全員のランクがその場で計算し直されます。使った金額は見ません。物の特典は景品表示法の上限に注意。</p>
+    </div>
+    <div class="panel msgs">
+      <h3>前から来ているお客の引き継ぎ申請</h3>
+      <div id="claims"></div>
+      <p class="hint">お客が申請した「初めて来た月」と「回数」を、紙のカードやチェキで確かめてから反映します。直してから反映もできます。</p>
+      <h3 style="margin-top:20px">ランクアップ時に届く推しのひとこと</h3>
+      <div id="msgSet"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.cmp h2{font-size:clamp(24px,3vw,34px);font-weight:900;margin-bottom:16px}
+.cmp table{background:var(--card);border-radius:18px;overflow:hidden;font-size:15px;color:var(--ink)}
+.cmp th,.cmp td{padding:14px 16px;border-bottom:1px solid var(--line);white-space:normal;vertical-align:top}
+.cmp th{color:var(--sub);font-size:13px}
+.cmp td:first-child{font-weight:700;width:22%}
+.cmp .us{background:light-dark(#FFF0F5,#3A1F33);font-weight:700;color:var(--deep)}
+</style>
+<style>
+.ngp{margin-top:20px}.ngp textarea{width:100%;min-height:88px;border:1.5px solid #CFC6D3;border-radius:10px;padding:8px 10px;background:#fff;font-size:16px}
+.al{border-top:1px solid #EFE6F1;padding:12px 0;display:grid;gap:8px}.alh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}.alh span{color:#5E5162;font-size:13px}
+.snap{max-width:300px;border:6px solid #1E1622;border-radius:18px;overflow:hidden;background:#F4F1F6;font-size:13px}
+.snh{color:#fff;font-weight:700;padding:8px 10px;font-size:12px}.snb{background:#fff;margin:8px;border-radius:10px;padding:10px;line-height:1.6}.snf{font-size:11px;color:#5E5162;padding:0 10px 8px}
+mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
+.alw{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;align-items:center}.alw span{background:#FCE4EC;color:#B0124F;border-radius:999px;padding:2px 10px;font-weight:700}
+.ngNotice{position:fixed;right:16px;bottom:16px;z-index:50;background:#B0124F;color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;max-width:320px;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:fade .2s}
+.ngNotice a{color:#fff;font-weight:700}.ngNotice[hidden]{display:none}
+.bub.me{margin-left:auto;background:#A6E88A;border-radius:16px 4px 16px 16px}
+.note2{margin-top:12px}
+</style>
+<section class="band admin" id="ngPanel" style="padding-top:0"><div class="wrap">
+  <div class="panel ngp" id="auditPanel">
+    <h3>操作の記録と補填（<span id="repCount">0件</span>の申告）</h3>
+    <p class="hint" style="margin:0 0 10px">受付・運営・お客のすべての操作を、日時・担当・前後の数字つきで残します。記録されなかった操作も残るので、「来たのに回数が増えていない」ときに原因を追って、回数を足せます。</p>
+    <div class="grid2" style="gap:16px">
+      <div><h4 style="margin:0 0 8px">お客からの申告</h4><div id="repList"></div></div>
+      <div><h4 style="margin:0 0 8px">回数を足す（補填）</h4><div class="fixf" id="fixForm"></div><p class="hint" id="fixMsg" role="status" style="margin:6px 0 0"></p></div>
+    </div>
+    <div style="margin-top:16px"><div class="audf"><h4 style="margin:0;flex:1">操作の記録</h4><select id="logFan" aria-label="お客で絞り込む"></select><select id="logType" aria-label="種類で絞り込む"><option value="">すべて</option><option value="ng">記録されなかった操作</option><option value="fix">補填</option></select><button class="btn" id="audCsv">CSVで保存</button></div>
+        <div class="audwrap"><table class="aud"><thead><tr><th>日時</th><th>担当</th><th>操作</th><th>お客</th><th>内容</th><th>結果</th></tr></thead><tbody id="audBody"></tbody></table></div></div>
+  </div>
+  <div class="panel ngp" id="banPanel">
+    <h3>出禁（利用停止）</h3>
+    <p class="hint" style="margin:0 0 10px">出禁にすると、そのお客の会員証が使えなくなり、スタッフ画面では入場・記録ができなくなります。メンバー画面からも消えます。理由と日付は記録に残ります。</p>
+    <div class="grid2" style="gap:16px"><div class="banf" id="banForm"></div><ul class="log" id="banList"></ul></div>
+  </div>
+  <div class="panel ngp">
+    <h3>つながり対策：NGワードの検知（<span id="ngCount">0件</span>）</h3>
+    <p class="hint" style="margin:0 0 10px">メンバーのメモと、お客の「推しにひとこと」をチェックします。NGワードや電話番号・IDらしき文字が出てきたら、運営に通知して記録画面を残します。</p>
+    <div class="grid2" style="gap:16px">
+      <div><label class="sec" for="ngWords" style="display:block;color:#5E5162">NGワード（「、」で区切る）</label><textarea id="ngWords"></textarea><p class="hint">電話番号らしき数字と「@」から始まるIDは、登録しなくても自動で検知します。</p></div>
+      <div id="alerts"></div>
+    </div>
+  </div>
+</div></section>
+<div class="ngNotice" id="ngNotice" role="status" hidden></div>
+</div>
+<div id="opsWrap" class="band"></div>
+<div id="gToast" class="gtoast" role="status" hidden></div>
+<script>
+{
+const RNAME=['はじめまして','認知','常連','古参','殿堂'];
+const RCOL=['#8E8193','#7B61C9','#2E7DBF','#C2185B','#C99A1E'];
+const CH=['地雷系','量産型','天使界隈','サブカル','ギャル','韓国風','ゴスロリ','うさぎ','ねこ','くま'];
+const IMG=(c,l)=>`../img/c${c}_${l}.webp`;
+const SEED={
+  group:'STELLA NOIR',
+  price:{ticket:3000,cheki:2000},
+  oshiDays:7,
+  groups:[{id:'g1',name:'STELLA NOIR'},{id:'g2',name:'LUNA CROWN'}],
+  members:[{id:'ren',name:'レン',color:'#7B61C9',g:'g1'},{id:'haru',name:'ハル',color:'#2E7DBF',g:'g1'},{id:'sora',name:'ソラ',color:'#D63A72',g:'g1'},{id:'yu',name:'ユウ',color:'#E8A33D',g:'g2'},{id:'kai',name:'カイ',color:'#2BA58F',g:'g2'}],
+  th:[1,3,10,30,60],
+  perk:['デジタル会員証の発行','推しのボイスメッセージ','誕生月にお祝いメッセージ','限定デザインの会員証','年に1度の記念ボイス'],
+  ng:['LINE','ライン','インスタ','DM','連絡先','電話','番号','会おう','会いたい','外で会','二人で','個人的','裏垢','ID'],
+  msg:['来てくれてありがとう！また会えたらうれしいな','もう顔おぼえたよ！次も待ってるね','いつもありがとう。来てくれると安心する','ずっと応援してくれてありがとう。ほんとに力になってる','ここまで一緒に来てくれてありがとう。これからもよろしくね'],
+  fans:[
+    {id:1,name:'ゆい',ch:1,oshi:'ren',reg:true,visits:9,first:'2026-08-23',last:'2026-12-02',memo:{ren:[{d:'2026-11-15',t:'ネイルを推し色にしてきた'},{d:'2026-12-02',t:'誕生日が12月の終わり'}]}},
+    {id:2,name:'まな',ch:2,oshi:'sora',reg:true,visits:2,first:'2026-11-20',last:'2026-11-29',memo:{sora:[{d:'2026-11-29',t:'友だちに誘われて来たらしい'}]}},
+    {id:3,name:'りん',ch:3,oshi:'haru',reg:true,visits:29,first:'2026-03-14',last:'2026-12-05',memo:{haru:[{d:'2026-12-05',t:'新しいうちわを作ってくれた'}]}},
+    {id:4,name:'さき',ch:7,oshi:'ren',reg:true,visits:59,first:'2025-12-01',last:'2026-12-06',memo:{ren:[{d:'2025-12-01',t:'デビュー前から来てくれている'},{d:'2026-12-06',t:'次のワンマンも来るって'}]}},
+    {id:5,name:'あや',ch:5,oshi:'sora',reg:true,visits:14,first:'2026-06-08',last:'2026-12-01',memo:{sora:[{d:'2026-12-01',t:'大阪から遠征'}]}},
+    {id:6,name:'ことね',ch:8,oshi:'ren',reg:true,visits:5,first:'2026-10-04',last:'2026-11-28',memo:{}},
+    {id:8,name:'ひなた',ch:9,oshi:'sora',reg:true,visits:0,first:'',last:'',memo:{},claim:{first:'2025-05',visits:18,proof:'紙のポイントカード',status:'pending',date:''}},
+    {id:7,name:'みお',ch:10,oshi:'haru',reg:false,visits:0,first:'',last:'',memo:{}},
+    {id:10,name:'みく',ch:4,oshi:'yu',reg:true,visits:12,first:'2026-07-05',last:'2026-12-06',memo:{yu:[{d:'2026-12-06',t:'ツアーの遠征も行くって'}]}},
+    {id:11,name:'ねね',ch:6,oshi:'kai',reg:true,visits:3,first:'2026-11-08',last:'2026-12-01',memo:{}},
+    {id:9,name:'新しいLINE（機種変更）',ch:1,oshi:'ren',reg:false,visits:0,first:'',last:'',memo:{},newline:true}
+  ]
+};
+let banPre='';
+let memoConf=null,restoreSt=null,staffName='受付 たなか',auditSeq=0,logFan='',logType='',repMsg='';
+const STAFFS=['受付 たなか','受付 すずき'],FIXR=['スタッフの押し忘れ','別のお客に押した','端末・通信の不具合','システムの不具合','その他'];
+let S,view={c:'card',fan:1,mem:'ren',seg:'c',det:null},celebrate=null,toastS='',toastT,scan=null,regPick='haru',regCh=1,regOld=false,regPhoto='',regPhotoOk=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const md=s=>s?`${parse(s).getMonth()+1}/${parse(s).getDate()}`:'—';
+const lvl=v=>{let l=0;S.th.forEach((t,i)=>{if(v>=t)l=i+1});return l};
+const mem=id=>S.members.find(m=>m.id===id)||S.members[0];
+const grp=gid=>S.groups.find(g=>g.id===gid)||S.groups[0];
+const gname=mid=>grp(mem(mid).g).name;
+const inG=(mid,gid)=>!gid||mem(mid).g===gid;
+const fanInG=(fid,gid)=>{if(!gid)return true;const f=fan(fid);return f?inG(f.oshi,gid):false};
+let anaG='';
+const memOpts=()=>S.groups.map(g=>`<optgroup label="${esc(g.name)}">${S.members.filter(m=>m.g===g.id).map(m=>`<option value="${m.id}" ${m.id===view.mem?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
+function memChips(attr,cur,exclude){return S.groups.map(g=>{const ms=S.members.filter(m=>m.g===g.id&&m.id!==exclude);return ms.length?`<p class="gsub">${esc(g.name)}</p><div class="chips">${ms.map(m=>`<button type="button" class="chip" ${attr}="${m.id}" aria-pressed="${cur===m.id}" style="--c:${m.color}">${esc(m.name)}</button>`).join('')}</div>`:''}).join('')}
+const fan=id=>S.fans.find(f=>f.id===id);
+const memos=(f,m)=>f.memo[m]||[];
+function init(){S=JSON.parse(JSON.stringify(SEED));S.today=ymd(new Date());S.log=[];S.talk={};S.fans.forEach(f=>S.talk[f.id]=[]);S.alerts=[];S.notes={};S.fans.forEach(f=>{f.of=f.first;f.ov=f.visits;f.hist=[];f.ban=null;f.info={}});{const I={1:['誕生日は12月の終わり・甘いものが好き'],3:['看護学生・うちわを手作りしてくれる'],4:['デビュー前から来ている・地方から月2回']};Object.entries(I).forEach(([id,a])=>{const f=S.fans.find(x=>x.id===+id);if(f)f.info[f.oshi]=a.map(t=>({d:'2026-11-20',t}))})}memoConf=null;S.vis=seedVis();S.osh=seedOsh();S.mails=[];S.restores=[];const EM={10:'miku',11:'nene',1:'yui',2:'mana',3:'rin',4:'saki',5:'aya',6:'kotone',8:'hinata'};S.fans.forEach(f=>{if(EM[f.id])f.email=EM[f.id]+'@example.com'});restoreSt=null;S.audit=[];S.reports=[];auditSeq=0;repMsg='';
+  {const d=parse(S.today);d.setDate(d.getDate()-4);const d4=ymd(d);d.setDate(d.getDate()+1);const d3=ymd(d);
+   S.vis=S.vis.filter(v=>!(v.fan===6&&v.date===d4));
+   const A=(time,actor,act,fid,detail,res,date)=>S.audit.push({id:++auditSeq,date:date||d4,time,actor,act,fan:fid,name:S.fans.find(x=>x.id===fid).name,detail,res:res||'ok'});
+   A('09:12:40','お客','「回数が増えていない」と申告',6,`${md(d4)}の来場（受付で会員証を見せた）`,'ok',d3);
+   A('18:44:02','受付 すずき','来場＋1（QR）',3,'28回・Lv.3 → 29回・Lv.3');
+   A('18:42:31','受付 すずき','来場＋1（QR）',6,'通信が切れたため記録されませんでした（再送なし）','ng');
+   A('18:42:10','受付 すずき','QR読み取り',6,'読み取り成功');
+   A('18:40:55','受付 すずき','来場＋1（名前で検索）',1,'8回・Lv.2 → 9回・Lv.2');
+   S.audit.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+   S.reports.push({id:1,fan:6,date:d4,how:'受付で会員証を見せた',status:'pending',created:d3});}
+  celebrate=null;scan=null;view.det=null}
+function seedOsh(){const t=parse(S.today),E=[[5,'haru','ren'],[5,'sora','haru'],[4,'haru','ren'],[4,'ren','sora'],[3,'haru','sora'],[3,'haru','ren'],[2,'sora','ren'],[2,'haru','ren'],[2,'ren','haru'],[1,'haru','sora'],[1,'haru','ren'],[1,'sora','ren'],[0,'haru','ren']];
+  return E.map(([mo,from,to],i)=>{const d=new Date(t.getFullYear(),t.getMonth()-mo,Math.min(3+i*2%25,mo===0?Math.max(1,t.getDate()-1):27));return {date:ymd(d),fan:null,from,to}})}
+function seedVis(){
+  let x=12345;const rnd=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
+  const out=[],t=parse(S.today),start=new Date(t.getFullYear(),t.getMonth()-5,1);
+  S.fans.forEach(f=>{if(!f.visits||!f.first)return;const f0=parse(f.first)>start?parse(f.first):start,end=new Date(t);end.setDate(end.getDate()-1);
+    const span=Math.max(1,Math.round((end-f0)/864e5));const per=f.visits/Math.max(1,Math.round((t-parse(f.first))/864e5));
+    const n=Math.min(f.visits,Math.max(1,Math.round(per*span)));const used=new Set();
+    for(let i=0;i<n;i++){let d;let k=0;do{d=new Date(f0);d.setDate(d.getDate()+Math.floor(rnd()*span));k++}while(used.has(ymd(d))&&k<20);used.add(ymd(d));
+      out.push({id:'s'+f.id+'_'+i,fan:f.id,date:ymd(d),cheki:Math.floor(rnd()*4)})}
+  });return out}
+function days(f){return f.first?Math.round((parse(S.today)-parse(f.first))/864e5)+1:0}
+function daysO(f){return f.of?Math.round((parse(S.today)-parse(f.of))/864e5)+1:0}
+function nextChange(f){const h=f.hist[f.hist.length-1];if(!h)return '';const d=parse(h.date);d.setDate(d.getDate()+S.oshiDays);const n=ymd(d);return n>S.today?n:''}
+const pending=f=>f.claim&&f.claim.status==='pending';
+const daysTxt=f=>pending(f)&&!f.first?'確認中':days(f)+'日';
+const daysOTxt=f=>pending(f)&&!f.of?'確認中':daysO(f)+'日';
+const ym=s=>{const[a,b]=s.split('-');return `${a}年${+b}月`};
+function qrDemo(id){let r='',x=id*2654435761>>>0;const n=21,fd=(i,j)=>(i<7&&j<7)||(i<7&&j>13)||(i>13&&j<7);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){let on;if(fd(i,j)){const a=i>13?i-14:i,b=j>13?j-14:j;on=a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5)}else{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;on=x%3===0}if(on)r+=`<rect x="${j}" y="${i}" width="1" height="1"/>`}
+  return `<svg viewBox="-1 -1 23 23" width="96" height="96" role="img" aria-label="会員証のQRコード（見本）"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#2A1F2D">${r}</g></svg>`}
+
+function audit(actor,act,fid,detail,res){const f=fid?fan(fid):null;S.audit.unshift({id:++auditSeq,date:S.today,time:new Date().toTimeString().slice(0,8),actor,act,fan:fid||null,name:f?f.name:'',detail,res:res||'ok'})}
+const vstr=(f)=>`${f.visits}回・${lvl(f.visits)?'Lv.'+lvl(f.visits):'Lv.0'}`;
+function plusOne(id,src){
+  const f=fan(id);src=src||'名前で検索';
+  if(f.last===S.today||!f.reg||f.ban){audit(staffName,`来場＋1（${src}）`,id,f.ban?'出禁のため記録されませんでした':!f.reg?'LINE未登録のため記録されませんでした':'今日はすでに記録済みのため、記録されませんでした','ng');render();return}
+  const before=lvl(f.visits),bs=vstr(f);
+  f.prev={last:f.last,first:f.first};
+  f.visits++;f.ov++;f.last=S.today;if(!f.first)f.first=S.today;if(!f.of)f.of=S.today;
+  const after=lvl(f.visits);
+  S.vis.push({id:'v'+Date.now(),fan:id,date:S.today,cheki:0});
+  S.log.unshift({id:Date.now(),fan:id,date:S.today,time:new Date().toTimeString().slice(0,5),up:after>before?after:0,by:staffName});
+  audit(staffName,`来場＋1（${src}）`,id,`${bs} → ${vstr(f)}${after>before?'（ランクアップ通知を送信）':''}`);
+  if(after>before){S.talk[id].push({type:'up',lv:after,date:S.today});if(view.fan===id)celebrate=after;
+    toast(`${f.name}さんが Lv.${after}「${RNAME[after-1]}」に上がりました。LINEに通知しました`)}
+  else toast(`${f.name}さんの来場を記録しました（${f.visits}回目）`);
+  render();
+}
+function undo(id){
+  const i=S.log.findIndex(e=>e.fan===id&&e.date===S.today);if(i<0)return;
+  const e=S.log[i],f=fan(id),bs=vstr(f);
+  f.visits--;f.ov=Math.max(0,f.ov-1);f.last=f.prev?f.prev.last:'';f.first=f.prev?f.prev.first:f.first;
+  if(e.up){const t=S.talk[id];const k=t.map(x=>x.type==='up'&&x.lv===e.up).lastIndexOf(true);if(k>=0)t.splice(k,1)}
+  S.log.splice(i,1);const vi=S.vis.map(v=>v.fan===id&&v.date===S.today).lastIndexOf(true);if(vi>=0)S.vis.splice(vi,1);audit(staffName,'来場の取り消し',id,`${bs} → ${vstr(f)}`);toast(`${f.name}さんの記録を取り消しました`);render();
+}
+function approve(id){
+  const f=fan(id),c=f.claim,fi=$('cf'+id),vi=$('cv'+id);
+  const first=(fi&&fi.value)||c.first,v=Math.max(0,parseInt(vi&&vi.value)||c.visits);
+  const before=lvl(f.visits);
+  f.first=first+'-01';if(!f.hist.length){f.of=f.first;f.ov+=v}f.visits+=v;c.status='ok';
+  const after=lvl(f.visits);
+  S.talk[id].push({type:'text',text:`引き継ぎが完了しました！${ym(first)}からの${v}回分を反映しました。出会って${days(f)}日です。`,date:S.today});
+  if(after>before){S.talk[id].push({type:'up',lv:after,date:S.today});if(view.fan===id)celebrate=after}
+  audit('運営','引き継ぎを承認',id,`${ym(first)}から${v}回分を反映（→ ${vstr(f)}）`);toast(`${f.name}さんの引き継ぎを承認しました`);render();
+}
+function reject(id){const f=fan(id);f.claim.status='ng';audit('運営','引き継ぎを却下',id,`申請：${ym(f.claim.first)}から約${f.claim.visits}回`);S.talk[id].push({type:'text',text:'引き継ぎの内容を確認できませんでした。受付でスタッフに声をかけてください。',date:S.today});render()}
+function ngHits(t){
+  const hits=S.ng.filter(w=>w&&t.toLowerCase().includes(w.toLowerCase()));
+  if(/0\d{1,4}[-ー\s]?\d{2,4}[-ー\s]?\d{3,4}/.test(t))hits.push('電話番号らしき数字');
+  if(/@[A-Za-z0-9_.]{3,}/.test(t))hits.push('@から始まるID');
+  return [...new Set(hits)];
+}
+function check(text,info){
+  const h=ngHits(text);if(!h.length)return;
+  const now=new Date();S.alerts.unshift({id:Date.now(),text,words:h,date:S.today,time:now.toTimeString().slice(0,5),...info});
+  notify(`NGワードを検知：${info.who}（${info.where}）`);
+}
+let notifyT;function notify(t){const n=$('ngNotice');n.innerHTML=`<b>運営に通知しました</b><span>${esc(t)}</span><a href="#ngPanel">確認する</a>`;n.hidden=false;clearTimeout(notifyT);notifyT=setTimeout(()=>n.hidden=true,6000)}
+function hl(t,words){let h=esc(t);S.ng.filter(w=>w&&words.includes(w)).forEach(w=>{h=h.split(esc(w)).join(`<mark>${esc(w)}</mark>`)});
+  h=h.replace(/0\d{1,4}[-ー\s]?\d{2,4}[-ー\s]?\d{3,4}/g,m=>`<mark>${m}</mark>`).replace(/@[A-Za-z0-9_.]{3,}/g,m=>`<mark>${m}</mark>`);return h}
+const BANR=['迷惑行為（ライブ・特典会）','つながり・連絡先の交換','暴力・脅し・つきまとい','規約違反（その他）'];
+function banFan(id,reason,memo){const f=fan(id);if(!f||f.ban)return;f.ban={date:S.today,reason,memo:memo||''};audit('運営','出禁にした',id,reason);if(view.det===id)view.det=null;
+  S.talk[id].push({type:'text',text:'この会員証は利用停止になりました。くわしくは運営にお問い合わせください。',date:S.today});toast(`${f.name}さんを出禁にしました`);render()}
+function unbanFan(id){const f=fan(id);if(!f||!f.ban)return;f.ban=null;audit('運営','出禁を解除',id,'');S.talk[id].push({type:'text',text:'会員証の利用停止が解除されました。',date:S.today});toast(`${f.name}さんの出禁を解除しました`);render()}
+function toastDemo(s){toastS=s;clearTimeout(toastT);toastT=setTimeout(()=>{toastS='';renderStaff()},3200)}
+
+function card(f){
+  const has=f.visits>=S.th[0],l=Math.max(lvl(f.visits),1),m=mem(f.oshi);
+  const nx=has?(S.th[l]??null):S.th[0],base=has?S.th[l-1]:0,nn=has?RNAME[l]:RNAME[0];
+  const pct=nx?Math.max(0,Math.min(100,Math.round((f.visits-base)/(nx-base)*100))):100;
+  const lvC=has?l:1;
+  const lvx=has?l:0;
+  return `<div class="mcard lv${lvC}" style="background:${m.color}"><img class="cardbg" src="../img/card${lvC}.webp" alt=""><i class="holo"></i><i class="shine"></i>
+    ${[[52,90,0],[46,18,.6],[78,34,1.2],[60,82,1.8],[20,30,.9],[88,70,.3]].map(([x,y,d])=>`<i class="sp" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
+    <span class="tier">${lvx>=5?'HALL OF FAME':lvx===4?'SILVER':''}</span>
+    <span class="lv">${esc(gname(f.oshi))}｜MEMBER CARD</span>
+    <h3>${lvx>=5?'<svg class="crown" viewBox="0 0 26 20" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".6" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><path d="M2 17 L4 6 L9 11 L13 3 L17 11 L22 6 L24 17 Z" fill="url(#cg)" stroke="#8A6200" stroke-width=".8"/><circle cx="13" cy="3" r="2" fill="#FFF6C8"/><circle cx="4" cy="6" r="1.6" fill="#FFF6C8"/><circle cx="22" cy="6" r="1.6" fill="#FFF6C8"/></svg>':''}Lv.${lvx} <span class="rn">${has?RNAME[l-1]:'まだ0回'}</span></h3>
+    <div class="meta"><div class="mbox"><span>推し</span><b>${esc(m.name)}</b></div><div class="mbox"><span>なまえ</span><b>${esc(f.name)} さん</b></div></div>
+    <img src="${IMG(f.ch,has?l:1)}" alt="${CH[f.ch-1]}キャラ ランク${has?l:0}のイラスト">
+  </div>
+  <div class="stats">
+    <div class="stat"><span>来た回数（通算）</span><b>${f.visits}回</b></div>
+    <div class="stat"><span>${esc(m.name)}と出会って</span><b>${daysOTxt(f)}</b></div>
+  </div>
+  ${pending(f)?`<div class="claimbox"><b>引き継ぎを確認中です</b><br>申請内容：${ym(f.claim.first)}から・約${f.claim.visits}回（${esc(f.claim.proof)}）<br>運営が確認すると、出会ってからの日数と回数が反映されます。</div>`:''}
+  <div class="bar" role="img" aria-label="次のランクまで${pct}%"><i style="width:${pct}%"></i></div>
+  <p class="next">${nx?`次の「${nn}」まで あと${nx-f.visits}回`:'最高ランクです'}　${esc(m.name)}とは${f.ov}回目</p>
+  <div class="voice"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.color}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>${m.name}からのひとこと</b><br>${has?esc(S.msg[l-1]):'初めて来てくれたら、メッセージが届きます'}</div></div>
+  <div class="qrbox">${qr(f.id)}<div><b>受付で見せてね</b><br><span>会員番号 ${String(f.id).padStart(5,'0')}</span><br><span>今の特典：${has?esc(S.perk[l-1]):'—'}</span></div></div>
+  <button class="btn kcb" data-c="kc" style="width:100%;margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 7V3M10 3h4"/></svg>キーホルダー用に保存</button>
+  <button class="btn" data-c="oshihen" style="width:100%;margin-top:8px">推しを変える</button>`;
+}
+function rankList(f){
+  const l=lvl(f.visits);
+  return `<p class="sec">ランクと特典（来た回数で上がります）</p>`+S.th.map((t,i)=>{const st=i<l-1?'got':i===l-1?'now':'lock';
+    return `<div class="rk ${st}"><img src="${IMG(f.ch,i+1)}" alt=""><div class="rt"><b>Lv.${i+1} ${RNAME[i]}</b><span>${t}回〜・${esc(S.perk[i])}</span></div><em>${st==='got'?'達成':st==='now'?'いまここ':'あと'+(t-f.visits)+'回'}</em></div>`}).join('')+
+  `<p class="note" style="color:#5E5162">使った金額ではランクは変わりません。</p>`;
+}
+function regForm(f){
+  return `<div class="regw"><button type="button" class="btn restb" data-c="restore">LINEを入れ直した方：前の会員証を戻す</button><h3>はじめての方へ</h3><p>会員証を作ると、来るたびにランクが上がり、推しからメッセージが届きます。</p>
+  <form id="regF"><label class="sec" for="rn">表示名（ニックネーム）</label><input class="search" id="rn" value="${esc(f.name)}" required>
+  <p class="sec">自分のキャラを選ぶ（ランクが上がると成長します）</p><div class="chgrid">${CH.map((c,i)=>`<button type="button" class="chb" data-ch="${i+1}" aria-pressed="${regCh===i+1}"><img src="${IMG(i+1,1)}" alt=""><span>${c}</span></button>`).join('')}</div>
+  <p class="sec">推しを選ぶ</p>${memChips('data-pick',regPick)}
+  <p class="sec">ライブに来るのは</p><div class="chips"><button type="button" class="chip" data-old="0" aria-pressed="${!regOld}" style="--c:#2A1F2D">はじめて</button><button type="button" class="chip" data-old="1" aria-pressed="${regOld}" style="--c:#2A1F2D">前から来ている</button></div>
+  ${regOld?`<div class="oldbox"><label class="sec" for="ro">初めて来たのはいつ頃？</label><input class="search" type="month" id="ro" value="2025-04" max="${S.today.slice(0,7)}" required>
+  <label class="sec" for="rv">これまでに来たおおよその回数</label><input class="search" type="number" id="rv" min="1" value="20" inputmode="numeric" required>
+  <label class="sec" for="rp">確認できるもの</label><select class="search" id="rp"><option>紙のポイントカード</option><option>チェキ（日付入り）</option><option>チケットの購入履歴</option><option>特になし</option></select>
+  <p class="small2">運営が確認してから、出会ってからの日数と回数が会員証に反映されます。</p></div>`:''}
+  <label class="sec" for="rf">顔写真（任意・推しのメンバーだけが見られます）</label><div class="photo"><span class="ph" id="rfPrev">${regPhoto?`<img src="${regPhoto}" alt="選んだ顔写真">`:'写真なし'}</span><input type="file" id="rf" accept="image/*"></div>
+  <label class="agree"><input type="checkbox" id="rfa" ${regPhotoOk?'checked':''}> <span>推しのメンバーに顔写真を見せることに同意します（いつでも削除できます）</span></label>
+  <label class="sec" for="rb">誕生月（任意・お祝いメッセージ用）</label><select class="search" id="rb"><option value="">選ばない</option>${Array.from({length:12},(_,i)=>`<option>${i+1}月</option>`).join('')}</select>
+  <label class="sec" for="rm">メールアドレス（任意・LINEが消えたときの復活用）</label><input class="search" type="email" id="rm" placeholder="example@mail.com" autocomplete="email">
+  <p class="small2">会員番号をこのアドレスに送ります。ほかの目的には使いません。</p>
+  <label class="agree"><input type="checkbox" id="ra"> <span>利用規約とプライバシーポリシーに同意します。18歳未満の方は保護者の同意を得てください。</span></label>
+  <button class="btn pri" id="regBtn" style="width:100%" disabled>会員証を作る</button></form></div>`;
+}
+function repBox(f){
+  const mine=S.reports.filter(r=>r.fan===f.id).slice().reverse();
+  return `<div class="repbox"><b>来たのに回数が増えていない？</b><p class="small2">来た日を選んで送ってください。運営が受付の記録を確かめて、漏れていたら回数を足します。</p>
+  <form id="repF"><label class="sec" for="repD">来た日</label><input class="search" type="date" id="repD" max="${S.today}" required>
+  <label class="sec" for="repW">受付のとき</label><select class="search" id="repW"><option>受付で会員証を見せた</option><option>名前で受付してもらった</option><option>受付を通らなかった</option></select>
+  <button class="btn pri" style="width:100%;margin-top:8px">運営に知らせる</button></form>
+  ${mine.length?`<ul class="hist" style="margin-top:10px">${mine.map(r=>`<li><span>${md(r.date)}の来場</span><b>${r.status==='pending'?'確認中':r.status==='fixed'?'回数を足しました':'記録が見つかりませんでした'}</b></li>`).join('')}</ul>`:''}</div>`;
+}
+function restoreFormDemo(f){
+  const st=restoreSt||{};
+  const head=`<button class="back" data-c="card">← 新しく登録する画面へ</button><h3 style="font-size:20px;margin:4px 0 6px">前の会員証を戻す</h3>`;
+  if(st.target){const m=S.mails[S.mails.length-1];
+    return head+`<p class="small2">${esc(st.mailMask)} に確認コードを送りました。届いたコードを入れてください。</p>
+    <div class="mailbox" aria-label="届いたメール（デモ表示）"><div class="mh">届いたメール（デモ表示）｜${esc(m.subj)}</div>確認コード<br><span class="code">${m.code}</span><br><span class="small2">10分間有効です。心当たりがない場合は無視してください。</span></div>
+    <form id="restC"><label class="sec" for="rsCode">確認コード（6けた）</label><input class="search" id="rsCode" inputmode="numeric" maxlength="6" required autocomplete="one-time-code">
+    ${st.err?`<p class="rerr" role="alert">${esc(st.err)}</p>`:''}<button class="btn pri" style="width:100%;margin-top:8px">会員証を戻す</button></form>
+    <p class="small2">ランク・来た回数・出会ってからの日数・推しは、そのまま戻ります。前のLINEの会員証は使えなくなります。</p>`}
+  return head+`<p class="small2">登録したときにメールで届いた「会員番号」と、そのメールアドレスを入れてください。</p>
+  <form id="restF"><label class="sec" for="rsNo">会員番号</label><input class="search" id="rsNo" inputmode="numeric" placeholder="例：00001" required>
+  <label class="sec" for="rsMail">登録したメールアドレス</label><input class="search" type="email" id="rsMail" placeholder="example@mail.com" required autocomplete="email">
+  ${st.err?`<p class="rerr" role="alert">${esc(st.err)}</p>`:''}
+  <button class="btn pri" style="width:100%;margin-top:8px" ${st.lock?'disabled':''}>確認コードを送る</button></form>
+  <p class="small2">番号を知っているだけでは戻せないよう、メールに届く確認コードで本人か確かめます。</p>
+  <p class="small2">メールを登録していない場合は、受付スタッフか運営に相談してください。</p>
+  <p class="small2" style="background:#FFF6D8;border-radius:10px;padding:8px">デモ：会員番号 <b>00001</b>・<b>yui@example.com</b> で試せます</p>`;
+}
+const maskMail=m=>{const[a,b]=m.split('@');return a.slice(0,2)+'＊＊＊@'+b};
+const kcImgs={};
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+function star4(x,cx,cy,r,col){x.save();x.fillStyle=col;x.shadowColor=col;x.shadowBlur=r*.9;x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx+r*.15,cy-r*.15,cx+r,cy);x.quadraticCurveTo(cx+r*.15,cy+r*.15,cx,cy+r);x.quadraticCurveTo(cx-r*.15,cy+r*.15,cx-r,cy);x.quadraticCurveTo(cx-r*.15,cy-r*.15,cx,cy-r);x.fill();x.restore()}
+function crownPath(x,cx,cy,w){const h=w*.76,l=cx-w/2,t=cy-h/2;x.save();const g=x.createLinearGradient(0,t,0,t+h);g.addColorStop(0,'#FFF6C8');g.addColorStop(.6,'#F2C14E');g.addColorStop(1,'#B8860B');x.fillStyle=g;x.strokeStyle='#8A6200';x.lineWidth=w*.03;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;
+  x.beginPath();x.moveTo(l+w*.08,t+h*.88);x.lineTo(l+w*.15,t+h*.3);x.lineTo(l+w*.35,t+h*.55);x.lineTo(l+w*.5,t+h*.15);x.lineTo(l+w*.65,t+h*.55);x.lineTo(l+w*.85,t+h*.3);x.lineTo(l+w*.92,t+h*.88);x.closePath();x.fill();x.shadowBlur=0;x.stroke();
+  x.fillStyle='#FFF6C8';[[.5,.12],[.15,.27],[.85,.27]].forEach(([a,b])=>{x.beginPath();x.arc(l+w*a,t+h*b,w*.07,0,7);x.fill()});x.restore()}
+function metalGrad(x,y0,y1,gold){const g=x.createLinearGradient(0,y0,0,y1);if(gold){g.addColorStop(0,'#FFF8D6');g.addColorStop(.5,'#F5CF5A');g.addColorStop(1,'#C98F10')}else{g.addColorStop(0,'#FFFFFF');g.addColorStop(.55,'#DDE4F2');g.addColorStop(1,'#AEB8CF')}return g}
+async function kcDraw(f,shape){
+  try{await document.fonts.ready}catch(e){}
+  const S=720,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  const has=f.visits>=S_th0(),l=Math.max(lvl(f.visits),1),m=mem(f.oshi);
+  x.save();x.beginPath();if(shape==='round')x.arc(S/2,S/2,S/2,0,Math.PI*2);else{const r=72;x.moveTo(r,0);x.arcTo(S,0,S,S,r);x.arcTo(S,S,0,S,r);x.arcTo(0,S,0,0,r);x.arcTo(0,0,S,0,r)}x.closePath();x.clip();
+  x.fillStyle=m.color;x.fillRect(0,0,S,S);
+  try{const bg=await loadImg(`../img/card${has?l:1}.webp`);x.globalCompositeOperation='overlay';x.globalAlpha=.9;const k=Math.max(S/bg.width,S/bg.height);x.drawImage(bg,(S-bg.width*k)/2,(S-bg.height*k)/2,bg.width*k,bg.height*k);x.globalCompositeOperation='source-over';x.globalAlpha=1}catch(e){}
+  const g=x.createLinearGradient(0,S*.55,0,S);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,S,S);
+  const tier=has?l:0;
+  if(tier>=4){x.globalCompositeOperation='soft-light';const hg=x.createLinearGradient(0,0,S,S);(tier>=5?['#fff3b0','#f2c14e','#ffffff','#e0a526','#fff3b0']:['#ff9ad5','#9ad8ff','#c3ffb5','#fff59a','#d1a8ff']).forEach((c,i,a)=>hg.addColorStop(i/(a.length-1),c));x.globalAlpha=.85;x.fillStyle=hg;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+    const sc=tier>=5?'#FFF4C8':'#FFFFFF';[[.12,.42,16],[.86,.36,22],[.2,.78,12],[.8,.8,14],[.92,.58,10],[.08,.62,9],[.7,.12,11]].forEach(([a,b,r])=>star4(x,S*a,S*b,r*1.4,sc))}
+  try{const ch=await loadImg(IMG(f.ch,has?l:1));const h=shape==='round'?390:470,w=ch.width*h/ch.height;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18;x.drawImage(ch,shape==='round'?S/2-w/2:S-w-40,S-h-(shape==='round'?36:20),w,h);x.shadowBlur=0}catch(e){}
+  x.fillStyle='#fff';x.textBaseline='alphabetic';const F="'Zen Maru Gothic','Noto Sans JP',sans-serif";
+  const al=shape==='round'?'center':'left',tx=shape==='round'?S/2:52;x.textAlign=al;
+  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;
+  x.font=`700 26px ${F}`;x.fillText(gname(f.oshi),tx,shape==='round'?120:84);
+  {const fs=shape==='round'?58:64,ly=shape==='round'?188:162,txt=`Lv.${has?l:0} ${has?RNAME[l-1]:'まだ0回'}`;x.font=`900 ${fs}px ${F}`;
+   let lx=tx;if(tier>=5){const w=x.measureText(txt).width,cw=fs*.95;if(shape==='round'){lx=tx+cw*.55;crownPath(x,tx-w/2-cw*.05+0,ly-fs*.36,cw)}else{crownPath(x,52+cw/2,ly-fs*.36,cw);lx=52+cw+10}}
+   if(tier>=4){x.fillStyle=metalGrad(x,ly-fs,ly,tier>=5);x.shadowColor='rgba(40,30,0,.5)';x.shadowBlur=8}
+   if(tier>=4){x.save();x.shadowBlur=0;x.lineJoin='round';x.lineWidth=7;x.strokeStyle=tier>=5?'rgba(90,55,0,.75)':'rgba(30,35,75,.7)';x.strokeText(txt,lx,ly);x.restore()}
+   x.fillText(txt,lx,ly);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10}
+  x.font=`700 30px ${F}`;x.fillText(`推し：${m.name}`,tx,shape==='round'?236:218);
+  if(shape!=='round'){x.font=`700 28px ${F}`;x.fillText(`${f.name} さん`,tx,262);x.font=`900 40px ${F}`;x.fillText(`出会って ${daysOTxt(f)}`,tx,S-120);x.font=`700 26px ${F}`;x.fillText(`来た回数 ${f.visits}回`,tx,S-76)}
+  else{x.font=`700 26px ${F}`;x.fillText(`出会って ${daysOTxt(f)}・${f.visits}回`,tx,276)}
+  x.shadowBlur=0;
+  try{const lg=await loadImg('../img/logo_w.webp');const w=shape==='round'?120:150,h=lg.height*w/lg.width;x.globalAlpha=.95;x.drawImage(lg,shape==='round'?S/2-w/2:52,shape==='round'?20:S-h-160-(0),w,h);x.globalAlpha=1}catch(e){}
+  x.restore();
+  const rr=(p)=>{x.beginPath();if(shape==='round')x.arc(S/2,S/2,S/2-p,0,Math.PI*2);else{const r=72-p,a=p,b=S-p;x.moveTo(a+r,a);x.arcTo(b,a,b,b,r);x.arcTo(b,b,a,b,r);x.arcTo(a,b,a,a,r);x.arcTo(a,a,b,a,r);x.closePath()}};
+  if(tier>=4){const gold=tier>=5;x.lineWidth=gold?22:16;x.strokeStyle=metalGrad(x,0,S,gold);rr(gold?11:8);x.stroke();x.lineWidth=3;x.strokeStyle=gold?'#8A6200':'#8E99B5';rr(gold?24:17);x.stroke();if(gold){x.lineWidth=2;x.strokeStyle='#FFF6C8';rr(4);x.stroke()}
+    const lab=gold?'HALL OF FAME':'SILVER';x.font=`900 24px ${F}`;const tw=x.measureText(lab).width+40,ph=40,px=shape==='round'?S/2-tw/2:S-tw-44,py=shape==='round'?S-96:44;
+    x.fillStyle=metalGrad(x,py,py+ph,gold);x.beginPath();x.roundRect(px,py,tw,ph,20);x.fill();x.fillStyle=gold?'#5A3B00':'#4A5470';x.textAlign='center';x.textBaseline='middle';x.fillText(lab,px+tw/2,py+ph/2+1);x.textBaseline='alphabetic'}
+  else if(shape==='round'){x.lineWidth=10;x.strokeStyle='rgba(255,255,255,.75)';rr(5);x.stroke()}
+  return c;
+}
+const S_th0=()=>S.th[0];const S_grp=()=>S.group;
+function kcForm(f){
+  const key=`${f.id}_${f.visits}_${f.oshi}_${f.ch}_${mem(f.oshi).color}`;
+  setTimeout(async()=>{for(const sh of ['round','square']){const el=$('kc_'+sh);if(!el)return;if(!kcImgs[key+sh]){const c=await kcDraw(f,sh);kcImgs[key+sh]={url:c.toDataURL('image/png'),canvas:c}}if($('kc_'+sh))$('kc_'+sh).src=kcImgs[key+sh].url}},0);
+  window.__kcKey=key;
+  return `<button class="back" data-c="card">← 会員証へ戻る</button><h3 style="font-size:20px;margin:4px 0 4px">キーホルダー用に保存</h3>
+  <p class="small2">画像を写せるキーホルダーや缶バッジのアプリに入れて、カバンに付けられます。ランクが上がったら、新しい画像に入れ替えてね。</p>
+  <div class="kcgrid"><figure><img id="kc_round" alt="丸い画面用の会員証画像"><figcaption>丸い画面用</figcaption><button class="btn pri" data-kcs="round">保存する</button></figure>
+  <figure><img id="kc_square" alt="四角い画面用の会員証画像"><figcaption>四角い画面用</figcaption><button class="btn pri" data-kcs="square">保存する</button></figure></div>
+  <p class="small2" id="kcMsg" role="status">受付には使えません（QRは入っていません）。受付ではLINEの会員証を見せてください。</p>`;
+}
+async function kcSaveDemo(f,sh){
+  const k=(window.__kcKey||'')+sh;let it=kcImgs[k];if(!it){const c=await kcDraw(f,sh);it=kcImgs[k]={url:c.toDataURL('image/png'),canvas:c}}
+  const blob=await new Promise(r=>it.canvas.toBlob(r,'image/png'));const name=`おたらん_会員証_${sh==='round'?'丸':'四角'}_Lv${Math.max(lvl(f.visits),0)}.png`;
+  try{if(!dlP&&window.claude&&window.claude.use)dlP=window.claude.use('downloads');const dl=dlP?await dlP:null;if(dl){await dl.save({filename:name,data:blob});$('kcMsg').textContent='保存しました。キーホルダーのアプリから画像を選んでください。';return}}catch(e){if(e&&e.code==='declined'){$('kcMsg').textContent='保存をやめました。';return}}
+  $('kcMsg').textContent='この画面では保存できませんでした。画像を長押しして保存してください。';
+}
+function oshiForm(f){
+  const m=mem(f.oshi),lock=nextChange(f);
+  return `<button class="back" data-c="card">← 会員証へ戻る</button><h3 style="font-size:20px;margin:4px 0 8px">推しを変える</h3>
+  <p class="small2">いまの推し：<b>${esc(m.name)}</b>（${f.ov}回・${daysOTxt(f)}）</p>
+  <ul class="hist"><li><span>ランクと通算の回数</span><b>そのまま</b></li><li><span>新しい推しとの日数・回数</span><b>今日から</b></li><li><span>${esc(m.name)}の画面</span><b>表示されなくなる</b></li><li><span>${esc(m.name)}とのメモ</span><b>新しい推しには見えない</b></li><li><span>次に変えられるのは</span><b>${S.oshiDays?S.oshiDays+'日後':'いつでも'}</b></li></ul>
+  ${lock?`<p class="empty">次に推しを変えられるのは ${md(lock)} からです。</p>`:`<p class="sec">新しい推しを選ぶ</p>${memChips('data-newoshi','',f.oshi)}`}
+  ${f.hist.length?`<p class="sec">これまでの推し</p><ul class="hist">${f.hist.slice().reverse().map(h=>`<li><span>${esc(mem(h.from).name)}（${h.ov}回）→ ${esc(mem(h.to).name)}</span><b>${md(h.date)}</b></li>`).join('')}</ul>`:''}`;
+}
+function changeOshi(id,to){
+  const f=fan(id);if(nextChange(f)||to===f.oshi)return;
+  audit('お客','推し変',id,`${mem(f.oshi).name}（${f.ov}回）→ ${mem(to).name}`);
+  f.hist.push({from:f.oshi,to,date:S.today,ov:f.ov});S.osh.push({date:S.today,fan:id,from:f.oshi,to});f.oshi=to;f.of=S.today;f.ov=0;
+  S.talk[id].push({type:'text',text:`推しを${mem(to).name}に変えました。ランクと通算の回数はそのまま、${mem(to).name}との思い出は今日から始まります。`,date:S.today});
+  view.c='card';if(view.det===id)view.det=null;render();
+}
+function renderCustBase(){
+  const f=fan(view.fan),m=mem(f.oshi);let body='';
+  if(f.ban)body=`<div class="banbox"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#B0124F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><b>この会員証は利用停止中です</b><p>くわしくは運営にお問い合わせください。</p></div>`;
+  else if(!f.reg)body=view.c==='restore'?restoreForm(f):regForm(f);
+  else if(view.c==='card')body=card(f);
+  else if(view.c==='rank')body=rankList(f);
+  else if(view.c==='oshihen')body=oshiForm(f);
+  else if(view.c==='kc')body=kcForm(f);
+  else if(view.c==='talk'){
+    const t=S.talk[f.id];
+    body=`<div class="bub">友だち追加ありがとう！下の「会員証」から、あなたのランクが見られます。<div class="t">おたらん公式</div></div>`+
+    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><b>${m.name}より</b><br>${esc(S.msg[x.lv-1])}<br><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
+    (t.some(x=>x.type==='up')?'':`<p class="note" style="color:#5E5162">ランクが上がると、ここにお知らせが届きます。</p>`)+
+    `<form id="noteF" class="memo note2"><input id="noteT" aria-label="推しにひとこと" placeholder="${m.name}にひとこと（特典会の前に届きます）"><button>送る</button></form><p class="small2">送った内容は運営も確認します。連絡先の交換はできません。</p>`;
+  }else{
+    const mine=S.log.filter(e=>e.fan===f.id);
+    body=`<p class="sec">${esc(f.name)}さんと${m.name}の思い出</p><ul class="hist">`+
+    mine.map(e=>`<li><span>${md(e.date)} ライブに来た</span><b>${e.up?'Lv.'+e.up+'に！':''}</b></li>`).join('')+
+    `<li><span>それまでの来場</span><b>${f.visits-mine.length}回</b></li><li><span>初めて会った日</span><b>${md(f.first)}</b></li></ul>`+repBox(f);
+  }
+  const conf=celebrate?Array.from({length:26},(_,i)=>`<i class="conf" style="left:${(i*37)%100}%;background:${['#E8487D','#F2C14E','#7B61C9','#2E7DBF','#fff'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join(''):'';
+  $('pC').innerHTML=`<div class="lhead"><span>${esc(gname(f.oshi))} 公式</span><small>LINE</small></div><div class="scr">${body}</div>
+  ${f.reg&&!f.ban?`<div class="rich">${[['card','会員証'],['rank','ランク'],['talk','トーク'],['hist','思い出']].map(([k,t])=>`<button data-c="${k}" aria-pressed="${view.c===k||(k==='card'&&(view.c==='oshihen'||view.c==='kc'))}">${t}</button>`).join('')}</div>`:''}
+  ${celebrate?`<div class="celebrate" role="dialog" aria-label="ランクアップ">${conf}<img src="${IMG(f.ch,celebrate)}" alt=""><h3>Lv.${celebrate}「${RNAME[celebrate-1]}」</h3><p>${m.name}：${esc(S.msg[celebrate-1])}</p><p class="perk">特典：${esc(S.perk[celebrate-1])}</p><button class="btn pri" id="closeCel">会員証を見る</button></div>`:''}`;
+}
+function renderStaffBase(){
+  if(!$('q')){$('pS').innerHTML=`<div class="shead"><span id="sGroup"></span>｜スタッフ<small id="sCount"></small></div><div class="scr"><label class="staffsel"><span style="white-space:nowrap">公演</span><select id="staffGrp"></select></label><p class="staffsel"><span>担当：<b id="staffNm"></b></span><span>（操作はすべて記録に残ります）</span></p><div class="sum" id="sSum"></div><p class="small2" id="qInfo" role="status"></p><button class="btn scanb" id="scanBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>会員証のQRを読み取る</button><label class="sec" for="q">または名前で探す</label><input class="search" id="q" placeholder="例：ゆい" autocomplete="off"><div id="sList"></div></div><div id="sOver"></div><div id="sToast"></div>`}
+  const q=$('q').value.trim();
+  const sg=view.sg||'';if($('staffGrp'))$('staffGrp').innerHTML=`<option value="">すべてのグループ</option>`+S.groups.map(g=>`<option value="${g.id}" ${g.id===sg?'selected':''}>${esc(g.name)}</option>`).join('');
+  const list=S.fans.filter(f=>(!q||f.name.includes(q))&&(!f.reg||fanInG(f.id,sg)));
+  const done=S.fans.filter(f=>f.last===S.today).length,ups=S.log.filter(e=>e.date===S.today&&e.up).length;
+  $('sCount').textContent=`${md(S.today)} の公演`;$('sGroup').textContent=view.sg?grp(view.sg).name:'すべてのグループ';
+  $('sSum').innerHTML=`<div><span>今日の来場</span><b>${done}人</b></div><div><span>ランクアップ</span><b>${ups}人</b></div>`;
+  $('sList').innerHTML=list.map(f=>{const l=lvl(f.visits),d=f.last===S.today;return `<div class="row"><i class="dot" style="background:${mem(f.oshi).color}"></i><div class="nm"><b>${esc(f.name)}</b><small>${f.ban?'<span class="banb">出禁</span> 入場・記録できません':f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l:'未来場'}・${f.visits}回`:'LINE未登録'}</small>${d?`<span class="chk"><span>チェキ</span><button class="stp" data-ck="${f.id}" data-dv="-1" aria-label="チェキを1枚減らす">−</button><input class="cki" type="number" min="0" max="999" inputmode="numeric" data-cki="${f.id}" value="${(S.vis.filter(v=>v.fan===f.id&&v.date===S.today).slice(-1)[0]||{cheki:0}).cheki}" aria-label="${esc(f.name)}さんのチェキ枚数"><span>枚</span><button class="stp" data-ck="${f.id}" data-dv="1" aria-label="チェキを1枚増やす">＋</button></span><button class="undo" data-u="${f.id}">取り消す</button>`:''}</div><button class="plus ${d||!f.reg||f.ban?'done':''}" data-p="${f.id}" ${d||!f.reg||f.ban?'disabled':''} aria-label="${esc(f.name)}さんの来場を記録">${f.ban?'出禁':!f.reg?'登録待ち':d?'記録済み':'＋1 来場'}</button></div>`}).join('')||'<p class="empty">見つかりません</p>';
+  let ov='';
+  if(scan==='reading')ov=`<div class="scanov"><div class="frame"><i></i></div><p>お客の会員証を読み取っています…</p></div>`;
+  else if(scan){const f=fan(scan),l=lvl(f.visits),d=f.last===S.today;
+    ov=`<div class="scanov"><div class="res"><img src="${IMG(f.ch,Math.max(l,1))}" alt=""><b>${esc(f.name)}さん</b><span>${f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l+' '+RNAME[l-1]:'初めて'}・${f.visits}回`:'まだLINE登録がありません'}</span>
+    ${f.ban?`<p class="banline">出禁のお客です（入場できません）<br>理由：${esc(f.ban.reason)}</p>`:!f.reg?'<p class="small">お客に会員証を作ってもらってください</p>':d?'<p class="small">今日はもう記録済みです</p>':`<button class="btn pri" data-p="${f.id}" style="width:100%">＋1 来場を記録</button>`}
+    <button class="btn" id="scanClose" style="width:100%">閉じる</button></div></div>`}
+  $('sOver').innerHTML=ov;
+  $('sToast').innerHTML=toastS?`<div class="toast" role="status">${esc(toastS)}</div>`:'';
+}
+function renderMem(){
+  const m=mem(view.mem);
+  if(view.det){const f=fan(view.det);if(!f||f.oshi!==m.id||f.ban)view.det=null}
+  let body;
+  if(view.det){
+    const f=fan(view.det),l=lvl(f.visits),mine=S.log.filter(e=>e.fan===f.id),ms=memos(f,m.id).slice().reverse();
+    body=`<button class="back" id="memBack">← 一覧へ戻る</button>
+    <div class="dtop" style="background:${RCOL[l-1]}">${f.photo?`<img class="face" src="${f.photo}" alt="${esc(f.name)}さんの顔写真">`:''}<img src="${IMG(f.ch,l)}" alt=""><div><span class="badge" style="background:rgba(255,255,255,.25)">Lv.${l} ${RNAME[l-1]}</span><h3>${esc(f.name)}</h3></div></div>
+    <div class="stats"><div class="stat"><span>推してから</span><b>${f.ov}回</b></div><div class="stat"><span>出会って</span><b>${daysOTxt(f)}</b></div><div class="stat"><span>通算</span><b>${f.visits}回</b></div><div class="stat"><span>前回</span><b>${md(f.prev&&f.last===S.today?f.prev.last:f.last)}</b></div></div>
+    ${f.photo?'':'<p class="small2">顔写真は未登録です（任意）</p>'}<p class="sec"><span class="mtag info">情報</span>お客の情報メモ（好きなもの・誕生日など）</p>
+    <form class="memo info" data-f="${f.id}" data-kind="info"><input name="t" aria-label="${esc(f.name)}さんの情報メモ" placeholder="例：誕生日12/28・甘いもの好き"><button>保存</button></form>
+    <ul class="hist infol" style="margin-top:8px">${(f.info[m.id]||[]).slice().reverse().map(x=>`<li><span>${esc(x.t)}</span><b>${md(x.d)}</b></li>`).join('')||'<li><span>まだありません</span></li>'}</ul>
+    <p class="sec"><span class="mtag talk">メモ</span>今日話したこと（${esc(m.name)}と運営だけが見られます）</p>
+    <form class="memo talk" data-f="${f.id}" data-kind="talk"><input name="t" aria-label="${esc(f.name)}さんとの会話メモ" placeholder="今日話したこと"><button>保存</button></form>
+    <ul class="hist talkl" style="margin-top:8px">${ms.map(x=>`<li><span>${esc(x.t)}</span><b>${md(x.d)}</b></li>`).join('')||'<li><span>まだメモがありません</span></li>'}</ul>
+    <p class="sec"><span class="mtag note">ひとこと</span>${esc(f.name)}さんから届いたひとこと</p><ul class="hist notel">${(S.notes[f.id]||[]).slice().reverse().map(x=>`<li><span>${esc(x.t)}</span><b>${md(x.d)}</b></li>`).join('')||'<li><span>まだありません</span></li>'}</ul>
+    <p class="sec">来場の記録</p><ul class="hist">${mine.map(e=>`<li><span>${md(e.date)} 来場</span><b>${e.up?'Lv.'+e.up+'に':''}</b></li>`).join('')}<li><span>それまで</span><b>${f.visits-mine.length}回</b></li></ul>`;
+  }else{
+    const mine=S.fans.filter(f=>f.oshi===m.id&&f.visits>0&&!f.ban);
+    const today=mine.filter(f=>f.last===S.today).sort((a,b)=>b.visits-a.visits);
+    const other=mine.filter(f=>f.last!==S.today).sort((a,b)=>b.last.localeCompare(a.last));
+    const fc=f=>{const l=lvl(f.visits),last=memos(f,m.id).slice(-1)[0];return `<button class="fcard" data-det="${f.id}"><span class="h"><span class="who2">${f.photo?`<img class="av" src="${f.photo}" alt="">`:`<img class="av ch" src="${IMG(f.ch,1)}" alt="">`}<b>${esc(f.name)}</b></span><span class="badge" style="background:${RCOL[l-1]}">Lv.${l} ${RNAME[l-1]}</span></span>
+    <span class="m">推してから${f.ov}回（通算${f.visits}回）・前回 ${md(f.prev&&f.last===S.today?f.prev.last:f.last)}・出会って${daysOTxt(f)}<br>メモ：${last?esc(last.t):'まだなし'}</span><span class="more">詳しく・メモを書く ›</span></button>`};
+    body=`<p class="sec">今日来てくれた人（${today.length}人）</p>${today.map(fc).join('')||'<p class="empty">まだいません。</p>'}
+    <p class="sec" style="margin-top:14px">最近来てくれた人</p>${other.map(fc).join('')||'<p class="empty">いません</p>'}`;
+  }
+  $('pM').innerHTML=`<div class="mhead" style="background:${m.color}">${esc(gname(m.id))}｜${esc(m.name)}の画面<small>自分を推している人だけ表示・保存や転送はできません</small></div><div class="scr">${body}</div>${memoConf?memoConfHtml():''}`;
+  if(memoConf&&$('mcOk'))$('mcOk').focus();
+}
+function memoConfHtml(){const c=memoConf,f=fan(c.fid),hits=ngHits(c.text),info=c.kind==='info';
+  return `<div class="scanov" role="dialog" aria-modal="true" aria-label="メモの保存の確認"><div class="res mconf ${c.kind}"><b style="font-size:16px">この内容で保存しますか？</b>
+  <span class="mtag ${c.kind}">${info?'情報メモ':'今日話したこと'}</span><span class="small2">${esc(f.name)}さん</span>
+  <p class="mcbody">${esc(c.text)}</p>${hits.length?`<p class="mcwarn">連絡先やNGワードらしき文字が入っています（${hits.map(esc).join('・')}）。保存すると運営に通知されます。</p>`:''}
+  <p class="small2">保存したメモは運営も確認します。お客には見えません。</p>
+  <div style="display:flex;gap:8px;width:100%"><button class="btn" id="mcNo" style="flex:1">戻って直す</button><button class="btn pri" id="mcOk" style="flex:1">保存する</button></div></div></div>`}
+const ymOf=d=>d.slice(0,7);
+function months6(){const t=parse(S.today),a=[];for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);a.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`)}return a}
+function monthStats(ym){
+  const v=S.vis.filter(x=>ymOf(x.date)===ym&&fanInG(x.fan,anaG)),ids=new Set(v.map(x=>x.fan)),cnt={};v.forEach(x=>cnt[x.fan]=(cnt[x.fan]||0)+1);
+  const last=new Date(+ym.slice(0,4),+ym.slice(5,7),0),lastS=ymd(last);
+  const members=S.fans.filter(f=>f.reg&&f.first&&f.first<=lastS&&fanInG(f.id,anaG)).length||0;
+  const cheki=v.reduce((a,x)=>a+x.cheki,0),ticket=v.length*S.price.ticket,chekiY=cheki*S.price.cheki,sales=ticket+chekiY;
+  const repeat=[...ids].filter(i=>cnt[i]>=2).length,newM=S.fans.filter(f=>f.first&&ymOf(f.first)===ym&&fanInG(f.id,anaG)).length;
+  const osh=S.osh.filter(o=>ymOf(o.date)===ym&&(inG(o.from,anaG)||inG(o.to,anaG)));
+  return {ym,osh,oshN:osh.length,visits:v.length,uniq:ids.size,members,rate:members?Math.round(ids.size/members*100):0,repeat:ids.size?Math.round(repeat/ids.size*100):0,cheki,ticket,chekiY,sales,avg:ids.size?Math.round(sales/ids.size):0,newM,v};
+}
+function dormant(){return S.fans.filter(f=>f.reg&&!f.ban&&f.last&&(parse(S.today)-parse(f.last))/864e5>=30)}
+const yen=n=>'¥'+n.toLocaleString('ja-JP');
+let anaM='';
+function renderAna(){
+  if($('anaGrp'))$('anaGrp').innerHTML=`<option value="">すべて</option>`+S.groups.map(g=>`<option value="${g.id}" ${g.id===anaG?'selected':''}>${esc(g.name)}</option>`).join('');
+  const ms=months6();if(!anaM||!ms.includes(anaM))anaM=ms[ms.length-1];
+  const all=ms.map(monthStats),cur=all.find(x=>x.ym===anaM),prev=all[all.indexOf(cur)-1];
+  const diff=(a,b,u='',inv=false)=>b==null?'':a===b?`<small>±0${u}（前月比）</small>`:`<small class="${(a>=b)!==inv?'up':'down'}">${a>=b?'▲':'▼'}${Math.abs(a-b).toLocaleString('ja-JP')}${u}（前月比）</small>`;
+  $('anaMonth').innerHTML=ms.map(m=>`<option value="${m}" ${m===anaM?'selected':''}>${+m.slice(0,4)}年${+m.slice(5)}月${m===ymOf(S.today)?'（途中）':''}</option>`).join('');
+  $('anaKpi').innerHTML=[['来場（のべ）',cur.visits+'回',diff(cur.visits,prev&&prev.visits,'回')],['来た人数',cur.uniq+'人',diff(cur.uniq,prev&&prev.uniq,'人')],['来場率',cur.rate+'%',diff(cur.rate,prev&&prev.rate,'pt')],['リピート率',cur.repeat+'%',diff(cur.repeat,prev&&prev.repeat,'pt')],['売上（チケット＋チェキ）',yen(cur.sales),diff(cur.sales,prev&&prev.sales,'円')],['1人あたり',yen(cur.avg),diff(cur.avg,prev&&prev.avg,'円')],['新しい会員',cur.newM+'人',''],['推し変',cur.oshN+'件',diff(cur.oshN,prev&&prev.oshN,'件',true)],(()=>{const c={};cur.osh.forEach(o=>c[o.from]=(c[o.from]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return ['推し変で離れた人が多い',top?esc(mem(top[0]).name)+'（'+top[1]+'人）':'なし','<small>その月</small>']})(),['30日以上来ていない人',dormant().length+'人','<small>いまの人数</small>']].map(([a,b,c])=>`<div class="kpi2"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
+  const mxV=Math.max(1,...all.map(x=>x.visits)),mxS=Math.max(1,...all.map(x=>x.sales));
+  $('anaBars').innerHTML=all.map(x=>`<div class="mb ${x.ym===anaM?'on':''}"><span class="ml">${+x.ym.slice(5)}月</span><span class="tr2"><i style="width:${x.visits/mxV*100}%"></i></span><b>${x.visits}回</b><span class="tr2 s"><i style="width:${x.sales/mxS*100}%"></i></span><b>${yen(x.sales)}</b></div>`).join('');
+  $('anaMem').innerHTML=S.members.filter(m=>inG(m.id,anaG)).map(m=>{const ids=S.fans.filter(f=>f.oshi===m.id).map(f=>f.id),v=cur.v.filter(x=>ids.includes(x.fan)),u=new Set(v.map(x=>x.fan)).size,ck=v.reduce((a,x)=>a+x.cheki,0);
+    return `<tr><td><span class="dot2" style="background:${m.color}"></span>${esc(m.name)}</td><td class="n">${ids.length}</td><td class="n">${u}</td><td class="n">${v.length}</td><td class="n">${ck}</td><td class="n">${yen(ck*S.price.cheki)}</td><td class="n">${cur.osh.filter(o=>o.to===m.id).length}</td><td class="n${cur.osh.filter(o=>o.from===m.id).length>=2?' warn':''}">${cur.osh.filter(o=>o.from===m.id).length}</td></tr>`}).join('');
+  const ms6=months6();$('anaOsh').innerHTML=`<thead><tr><th>メンバー</th>${ms6.map(m=>`<th class="n">${+m.slice(5)}月</th>`).join('')}<th class="n">合計</th></tr></thead><tbody>`+S.members.filter(m=>inG(m.id,anaG)).map(m=>{const cs=ms6.map(ym=>S.osh.filter(o=>o.from===m.id&&ymOf(o.date)===ym).length),tot=cs.reduce((a,b)=>a+b,0),mx=Math.max(1,...S.members.map(mm=>Math.max(...ms6.map(ym=>S.osh.filter(o=>o.from===mm.id&&ymOf(o.date)===ym).length))));
+    return `<tr><td><span class="dot2" style="background:${m.color}"></span>${esc(m.name)}</td>${cs.map(c=>`<td class="n"><span class="heat" style="--a:${(c/mx).toFixed(2)}">${c}</span></td>`).join('')}<td class="n"><b>${tot}</b></td></tr>`}).join('')+'</tbody>';
+  $('anaDorm').innerHTML=dormant().map(f=>`<li><span><b>${esc(f.name)}</b>（推し ${esc(mem(f.oshi).name)}・Lv.${lvl(f.visits)}）</span><span>最後 ${md(f.last)}</span></li>`).join('')||'<li><span>いません</span></li>';
+}
+function csvMonthly(){
+  const ms=months6(),rows=[['月','来場のべ','来た人数','会員数','来場率%','リピート率%','チケット売上','チェキ枚数','チェキ売上','売上合計','1人あたり','新しい会員','推し変']];
+  ms.map(monthStats).forEach(x=>rows.push([x.ym,x.visits,x.uniq,x.members,x.rate,x.repeat,x.ticket,x.cheki,x.chekiY,x.sales,x.avg,x.newM,x.oshN]));
+  const cur=monthStats(anaM);rows.push([]);rows.push([`${anaM} メンバー別`,'推している人','来た人数','来場のべ','チェキ枚数','チェキ売上','推し変で来た','推し変で離れた']);
+  S.members.filter(m=>inG(m.id,anaG)).forEach(m=>{const ids=S.fans.filter(f=>f.oshi===m.id).map(f=>f.id),v=cur.v.filter(x=>ids.includes(x.fan)),ck=v.reduce((a,x)=>a+x.cheki,0);rows.push([m.name,ids.length,new Set(v.map(x=>x.fan)).size,v.length,ck,ck*S.price.cheki,cur.osh.filter(o=>o.to===m.id).length,cur.osh.filter(o=>o.from===m.id).length])});
+  return '\uFEFF'+rows.map(r=>r.map(c=>{const t=String(c??'');return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(',')).join('\r\n');
+}
+let dlP=null;
+const RES={ok:'記録',ng:'記録されず',fix:'補填'};
+function audRows(){return S.audit.filter(a=>(!logFan||String(a.fan)===logFan)&&(!logType||a.res===logType))}
+function renderAudit(){
+  if(!$('audBody'))return;
+  const pend=S.reports.filter(r=>r.status==='pending');$('repCount').textContent=pend.length+'件';
+  $('repList').innerHTML=pend.map(r=>{const f=fan(r.fan),rec=S.vis.find(v=>v.fan===r.fan&&v.date===r.date),logs=S.audit.filter(a=>a.fan===r.fan&&a.date===r.date&&a.act.indexOf('申告')<0);
+    return `<div class="rep"><b>${esc(f.name)}</b>（推し ${esc(mem(f.oshi).name)}・${vstr(f)}）<br>${md(r.date)}に来た／${esc(r.how)}
+    <ul class="rl"><li><b>その日の来場記録：</b>${rec?'あり':'なし'}</li>${logs.slice().reverse().map(a=>`<li>${a.time}　${esc(a.actor)}　${esc(a.act)}：${esc(a.detail)}${a.res==='ng'?' <span class="rb ng">記録されず</span>':''}</li>`).join('')||'<li>この日の操作の記録はありません</li>'}</ul>
+    <div class="clb"><button class="btn pri" data-fixrep="${r.id}" ${rec?'disabled':''}>回数を足す</button><button class="btn" data-norep="${r.id}">記録が見つからない</button></div></div>`}).join('')||'<p class="hint">いま確認待ちの申告はありません。</p>';
+  const regs=S.fans.filter(f=>f.reg);
+  if(!$('fixWho')){$('fixForm').innerHTML=`<label>お客<select id="fixWho"></select></label><label>来た日<input type="date" id="fixDate"></label><label class="wide">理由<select id="fixWhy">${FIXR.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="wide">メモ（運営だけが見られます）<input id="fixMemo" placeholder="例：通信が切れて反映されなかった"></label><button class="btn pri wide" id="fixGo">回数を1回足す</button>`}
+  const cw=$('fixWho').value;$('fixWho').innerHTML=regs.map(f=>`<option value="${f.id}" ${String(f.id)===cw?'selected':''}>${esc(f.name)}（${vstr(f)}）</option>`).join('');$('fixDate').max=S.today;if(!$('fixDate').value)$('fixDate').value=S.today;
+  $('fixMsg').textContent=repMsg;
+  $('logFan').innerHTML=`<option value="">全員</option>`+S.fans.map(f=>`<option value="${f.id}" ${String(f.id)===logFan?'selected':''}>${esc(f.name)}</option>`).join('');$('logType').value=logType;
+  $('audBody').innerHTML=audRows().map(a=>`<tr class="${a.res}"><td>${md(a.date)} ${a.time}</td><td>${esc(a.actor)}</td><td>${esc(a.act)}</td><td>${esc(a.name||'—')}</td><td>${esc(a.detail)}</td><td><span class="rb ${a.res}">${RES[a.res]}</span></td></tr>`).join('')||'<tr><td colspan="6">記録がありません</td></tr>';
+}
+function compensate(fid,date,reason,memo,repId){
+  const f=fan(fid);if(!f||!date){return}
+  if(date>S.today){repMsg='未来の日付は選べません';renderAudit();return}
+  if(S.vis.some(v=>v.fan===fid&&v.date===date)){repMsg=`${f.name}さんの${md(date)}の来場は、すでに記録されています`;renderAudit();return}
+  const before=lvl(f.visits),bs=vstr(f);f.visits++;f.ov++;if(!f.last||date>f.last)f.last=date;if(!f.first||date<f.first){f.first=date}if(!f.of||date<f.of)f.of=date;
+  const after=lvl(f.visits);S.vis.push({id:'f'+Date.now(),fan:fid,date,cheki:0,fix:true});
+  S.log.unshift({id:Date.now(),fan:fid,date,time:'補填',up:after>before?after:0,fix:true});
+  audit('運営','補填（＋1）',fid,`${md(date)}分・理由：${reason}${memo?'・'+memo:''}　${bs} → ${vstr(f)}`,'fix');
+  S.talk[fid].push({type:'text',text:`${md(date)}の来場が記録されていなかったので、回数を足しました（${f.visits}回目）。ご迷惑をおかけしました。`,date:S.today});
+  if(after>before)S.talk[fid].push({type:'up',lv:after,date:S.today});
+  if(repId){const r=S.reports.find(x=>x.id===repId);if(r)r.status='fixed'}
+  repMsg=`${f.name}さんに${md(date)}分を足しました（${bs} → ${vstr(f)}）。LINEでお知らせしました。`;render();
+}
+function audCsv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  return '\ufeff'+['日付,時刻,担当,操作,お客,内容,結果'].concat(audRows().map(a=>[a.date,a.time,a.actor,a.act,a.name,a.detail,RES[a.res]].map(q).join(','))).join('\r\n')}
+async function saveTextDemo(name,data,msgEl,okMsg){
+  try{if(!dlP&&window.claude&&window.claude.use)dlP=window.claude.use('downloads');const dl=dlP?await dlP:null;if(dl){await dl.save({filename:name,data});toast(okMsg);renderStaff();return}}catch(e){}
+  try{await navigator.clipboard.writeText(data);$(msgEl).textContent='保存できなかったので、CSVをコピーしました。表計算ソフトに貼り付けてください。'}catch(e){$(msgEl).textContent='保存できませんでした。もう一度お試しください。'}
+}
+async function saveCsvDemo(){
+  const data=csvMonthly(),name=`月次データ_${(anaG?grp(anaG).name:'全グループ').replace(/[^A-Za-z0-9ぁ-んァ-ヶ一-龠ー_-]/g,'')}_${anaM}.csv`;
+  try{if(!dlP&&window.claude&&window.claude.use)dlP=window.claude.use('downloads');const dl=dlP?await dlP:null;
+    if(dl){await dl.save({filename:name,data});toast('月次データを保存しました');renderStaff();return}}catch(e){}
+  try{await navigator.clipboard.writeText(data);$('anaMsg').textContent='保存できなかったので、CSVをコピーしました。表計算ソフトに貼り付けてください。'}catch(e){$('anaMsg').textContent='保存できませんでした。もう一度お試しください。'}
+}
+function renderAdmin(){
+  const total=S.fans.length,reg=S.fans.filter(f=>f.reg).length,today=S.fans.filter(f=>f.last===S.today).length,ups=S.log.filter(e=>e.date===S.today&&e.up).length;
+  $('kpis').innerHTML=[['会員数（LINE登録）',reg+'人'],['引き継ぎ確認待ち',S.fans.filter(pending).length+'件'],['今日の来場',today+'人'],['今日のランクアップ',ups+'人']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('tbl').innerHTML=S.fans.slice().sort((a,b)=>b.visits-a.visits).map(f=>{const l=lvl(f.visits),lm=memos(f,f.oshi).slice(-1)[0];return `<tr><td><b>${esc(f.name)}</b>${f.ban?'<br><span class="banb">出禁</span>':''}</td><td><span class="dot2" style="background:${mem(f.oshi).color}"></span>${esc(mem(f.oshi).name)}${f.hist.length?`<br><small>${f.hist.map(h=>esc(mem(h.from).name)).join('→')}→いま（${md(f.hist[f.hist.length-1].date)}）</small>`:''}</td><td>${f.reg?l?`<span class="badge" style="background:${RCOL[l-1]}">Lv.${l} ${RNAME[l-1]}</span>`:'—':'<span class="badge" style="background:#8E8193">未登録</span>'}</td><td class="n">${f.visits}</td><td>${md(f.last)}</td><td>${md(f.first)}</td><td class="wrapc">${lm?esc(lm.t):'—'}</td></tr>`}).join('');
+  const cnt=[0,0,0,0,0];S.fans.forEach(f=>{const l=lvl(f.visits);if(l)cnt[l-1]++});const mx=Math.max(1,...cnt);
+  $('rbars').innerHTML=cnt.map((c,i)=>`<div class="rbar"><span>Lv.${i+1} ${RNAME[i]}</span><span class="tr"><i style="width:${c/mx*100}%;background:${RCOL[i]}"></i></span><b>${c}人</b></div>`).join('');
+  $('log').innerHTML=S.log.map(e=>`<li><span>${md(e.date)} ${e.time}　<b>${esc(fan(e.fan).name)}</b> ${e.fix?'来場（補填）':'来場'}${e.up?`→ Lv.${e.up}に`:''}</span>${e.date===S.today&&!e.fix?`<button class="undo" data-u="${e.fan}">取り消す</button>`:''}</li>`).join('')||'<li><span>まだ記録がありません</span></li>';
+  $('rlog').innerHTML=S.restores.map(r=>`<li><span>${md(r.date)} ${r.time}　<b>${esc(fan(r.fan).name)}</b> 新しいLINEに復活（${esc(r.mail)}で確認）${fan(r.fan).ban?'・出禁のまま':''}</span></li>`).join('')||'<li><span>まだありません</span></li>';
+}
+function renderBan(){
+  const ok=S.fans.filter(f=>f.reg&&!f.ban),ng=S.fans.filter(f=>f.ban);
+  $('banForm').innerHTML=`<label>お客<select id="banWho">${ok.map(f=>`<option value="${f.id}" ${String(f.id)===String(banPre)?'selected':''}>${esc(f.name)}（推し ${esc(mem(f.oshi).name)}）</option>`).join('')}</select></label>
+  <label>理由<select id="banWhy">${BANR.map(r=>`<option>${r}</option>`).join('')}</select></label>
+  <label class="wide">メモ（運営だけが見られます）<input id="banMemo" placeholder="例：12/10 特典会で連絡先を渡そうとした"></label>
+  <button class="btn danger" id="banGo" ${ok.length?'':'disabled'}>出禁にする</button>`;
+  $('banList').innerHTML=ng.map(f=>`<li><span><b>${esc(f.name)}</b>（${md(f.ban.date)}）${esc(f.ban.reason)}${f.ban.memo?`<br><small>${esc(f.ban.memo)}</small>`:''}</span><button class="btn" data-unban="${f.id}">解除</button></li>`).join('')||'<li><span>出禁のお客はいません</span></li>';
+}
+function renderNg(){
+  $('ngCount').textContent=S.alerts.length?`${S.alerts.length}件`:'0件';
+  $('alerts').innerHTML=S.alerts.map(a=>`<div class="al"><div class="alh"><b>${esc(a.who)}</b><span>${md(a.date)} ${a.time}・${esc(a.where)}</span></div>
+  <div class="snap" role="img" aria-label="記録画面"><div class="snh" style="background:${a.color}">${esc(a.screen)}</div><div class="snb">${hl(a.text,a.words)}</div><div class="snf">記録画面（自動作成）・${md(a.date)} ${a.time}</div></div>
+  <div class="alw">検知：${a.words.map(w=>`<span>${esc(w)}</span>`).join('')}</div>
+  <div class="clb"><button class="btn" data-al="${a.id}">確認済みにする</button>${a.fid&&!fan(a.fid).ban?`<button class="btn danger" data-banq="${a.fid}">このお客を出禁にする</button>`:''}</div></div>`).join('')||'<p class="hint">まだ検知はありません。</p>';
+}
+function renderClaims(){
+  const L=S.fans.filter(pending);
+  $('claims').innerHTML=L.map(f=>`<div class="cl"><div><b>${esc(f.name)}</b>（推し ${mem(f.oshi).name}）<br><span>申請：${ym(f.claim.first)}から・約${f.claim.visits}回・${esc(f.claim.proof)}</span></div>
+  <div class="clf"><label>初めて来た月<input type="month" id="cf${f.id}" value="${f.claim.first}"></label><label>引き継ぐ回数<input type="number" id="cv${f.id}" min="0" value="${f.claim.visits}"></label></div>
+  <div class="clb"><button class="btn pri" data-ok="${f.id}">確認して反映</button><button class="btn" data-ng="${f.id}">確認できない</button></div></div>`).join('')||'<p class="hint">いま確認待ちの申請はありません。</p>';
+}
+function renderMembers(){
+  $('grpSet').innerHTML=S.groups.map((g,gi)=>`<div class="gbox"><div class="ghead"><label class="sec2" for="gn${gi}">グループ名</label><input id="gn${gi}" data-gn="${gi}" value="${esc(g.name)}"><span class="cnt2">${S.fans.filter(f=>f.reg&&inG(f.oshi,g.id)).length}人が会員</span></div>`+
+  S.members.map((m,i)=>m.g!==g.id?'':`<div class="mrow"><input type="color" data-mc="${i}" value="${m.color}" aria-label="${esc(m.name)}のメンバーカラー"><input data-mn="${i}" value="${esc(m.name)}" aria-label="演者名"><span class="cnt">${S.fans.filter(f=>f.oshi===m.id).length}人が推し中</span></div>`).join('')+
+  `<button class="btn" data-addmem="${g.id}">＋ メンバーを追加</button></div>`).join('')+
+  `<button class="btn pri" id="addGrp">＋ グループを追加</button>`+
+  `<label class="sec2" for="oshiDays">推し変できる間隔（日）　0にするといつでも変えられます</label><input id="oshiDays" type="number" min="0" inputmode="numeric" value="${S.oshiDays}">`;
+}
+function renderSettings(){
+  renderMembers();$('pTicket').value=S.price.ticket;$('pCheki').value=S.price.cheki;
+  $('ngWords').value=S.ng.join('、');
+  $('thSet').innerHTML=S.th.map((t,i)=>`<div class="thr"><b>Lv.${i+1} ${RNAME[i]}</b><label>回数<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
+  $('msgSet').innerHTML=S.msg.map((t,i)=>`<label for="msg${i}">Lv.${i+1} ${RNAME[i]}</label><input id="msg${i}" data-msg="${i}" value="${esc(t)}">`).join('');
+}
+function rerenderAllDemo(){const a=document.activeElement;renderCust();renderStaff();renderMem();renderAdmin();renderNg();$('asMem').innerHTML=memOpts();$('asFan').innerHTML=S.fans.map(f=>`<option value="${f.id}" ${f.id===view.fan?'selected':''}>${esc(f.name)}（${f.reg?'推し '+esc(mem(f.oshi).name):'未登録'}）</option>`).join('');renderMembersCounts()}
+function renderMembersCounts(){document.querySelectorAll('.mrow').forEach(r=>{const i=+r.querySelector('[data-mc]').dataset.mc,m=S.members[i],c=r.querySelector('.cnt');if(m&&c)c.textContent=`${S.fans.filter(f=>f.oshi===m.id).length}人が推し中`})}
+function renderDemo(){
+  $('dateChip').textContent=`公演日 ${md(S.today)}`;
+  $('asFan').innerHTML=S.fans.map(f=>`<option value="${f.id}" ${f.id===view.fan?'selected':''}>${esc(f.name)}（${f.reg?'推し '+mem(f.oshi).name:'未登録'}）</option>`).join('');
+  $('asMem').innerHTML=memOpts();
+  renderCust();renderStaff();renderMem();renderAdmin();renderClaims();renderNg();renderBan();renderAna();renderAudit();if($('grpSet')&&$('grpSet').children.length)renderMembersCounts();
+}
+// ===================== 本番用：LINEとサーバーにつなぐ部分 =====================
+const CFG = window.OTARAN_CONFIG;
+let MODE = 'card', ROLES = {}, settingsDone = false, OPS = null, OPS_SEL = 'all', polling = null, LASTUP = 0;
+const QKEY = 'otaran_queue';
+const loadQ = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch (e) { return []; } };
+const saveQ = (q) => { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch (e) {} };
+const viewName = () => ({ card: 'card', staff: 'staff', member: 'member', admin: 'admin', ops: 'ops' }[MODE] || 'card');
+
+async function api(action, args) {
+  const body = { token: liff.getIDToken(), agency: CFG.agency || undefined, view: viewName(), action, args };
+  let r;
+  try { r = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw Object.assign(new Error('通信できませんでした。電波のよい所でもう一度お試しください。'), { offline: true }); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('サーバーから返事がありません'); }
+  if (!j.ok) throw Object.assign(new Error(j.error || 'エラーが起きました'), { server: true });
+  return j;
+}
+function apply(j) {
+  ROLES = j.roles || {};
+  const d = j.data;
+  if (d.role === 'fan' && MODE !== 'card') { MODE = 'card'; view.c = 'card'; toast('この画面を開く権限がありません'); }
+  if (d.role === 'operator') { OPS = d; render(); return; }
+  S = toS(d);
+  if (MODE === 'card') {
+    const f = S.fans[0]; view.fan = f.id;
+    const ups = (S.talk[f.id] || []).filter((x) => x.type === 'up');
+    const key = 'otaran_up_' + f.id; let seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) {}
+    if (f.reg && ups.length > seen) { if (seen > 0 || ups.length === 1) celebrate = ups[ups.length - 1].lv; try { localStorage.setItem(key, String(ups.length)); } catch (e) {} }
+    if (!S.members.some((m) => m.id === regPick) && S.members[0]) regPick = S.members[0].id;
+  }
+  if (MODE === 'member' && d.me) view.mem = d.me.id;
+  try { localStorage.setItem('otaran_last_' + MODE, JSON.stringify(d)); } catch (e) {}
+  render();
+}
+async function load() { try { apply(await api('load')); } catch (e) { if (e.offline && MODE === 'staff') { const c = localStorage.getItem('otaran_last_staff'); if (c) { S = toS(JSON.parse(c)); render(); toast('電波がありません。保存しておいた名簿で受付できます'); return; } } showErr(e.message); } }
+async function act(action, args) {
+  try { const j = await api(action, args); apply(j); if (j.res && j.res.msg) toast(j.res.msg); return j.res || {}; }
+  catch (e) { toast(e.message); throw e; }
+}
+
+function toS(d) {
+  RNAME.splice(0, 5, ...d.rankNames);
+  const s = { today: d.today, th: d.th, perk: d.perk, msg: d.msg, oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
+    groups: d.groups.map((g) => ({ id: g.id, name: g.name })), members: d.members.map((m) => ({ id: m.id, name: m.name, color: m.color, g: m.g })),
+    ng: d.ng || [], fans: [], log: [], vis: [], talk: {}, notes: {}, alerts: d.alerts || [], audit: d.audit || [], reports: d.reports || [], restores: d.restores || [], osh: d.osh || [], mails: [],
+    staffName: d.staffName || '', staffList: d.staff || [], memberAdmin: d.memberAdmin || [] };
+  const norm = (f) => ({ memo: {}, info: {}, hist: [], claim: null, photo: '', ...f, of: f.of || f.first, ov: f.ov });
+  if (d.role === 'fan') {
+    if (d.me) { const f = norm(d.me); s.fans = [f]; s.talk[f.id] = d.talk || []; s.log = (d.log || []).map((e) => ({ ...e, fan: f.id })); s.reports = (d.reports || []).map((r, i) => ({ ...r, id: i + 1, fan: f.id })); }
+    else { const f = norm({ id: 0, name: '', ch: 1, oshi: s.members[0] ? s.members[0].id : '', reg: false, visits: 0, first: '', last: '', of: '', ov: 0, ban: null }); s.fans = [f]; s.talk[0] = []; }
+  } else if (d.role === 'member') {
+    s.fans = d.fans.map((f) => { const g = norm(f); g.memo = { [d.me.id]: f.memo }; g.info = { [d.me.id]: f.info }; g.prev = { last: f.prevLast }; s.notes[g.id] = f.notes; (f.log || []).forEach((e) => s.log.push({ ...e, fan: g.id })); return g; });
+  } else {
+    s.fans = d.fans.map((f) => { const g = norm(f); if (f.lastMemo) g.memo = { [f.oshi]: [{ d: '', t: f.lastMemo }] }; return g; });
+    s.vis = d.vis ? d.vis : (d.todayVis || []).map((v) => ({ ...v, date: d.today }));
+    s.log = d.log ? d.log : (d.todayVis || []).map((v) => ({ fan: v.fan, date: d.today, up: v.up }));
+  }
+  return s;
+}
+
+// ---- 会員証のQR（30秒ごとに変わる）----
+function qr() { return `<div id="qrc" class="qrc" role="img" aria-label="会員証のQRコード（30秒ごとに変わります）"></div>`; }
+async function drawQr() {
+  const f = S && S.fans[0], el = $('qrc'); if (!el || !f || !f.qrSecret) return;
+  const t = Math.floor(Date.now() / 30000), te = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', te.encode(f.qrSecret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, te.encode(`${f.id}.${t}`)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+  const q = qrcode(0, 'M'); q.addData(`OTR1.${f.id}.${t}.${sig}`); q.make();
+  if (el.dataset.t !== String(t)) { el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); el.dataset.t = String(t); }
+}
+setInterval(() => { if (MODE === 'card') drawQr(); }, 3000);
+
+// ---- 会員証を戻す（LINEの入れ直し）----
+function restoreForm(f) {
+  const st = restoreSt || {};
+  const head = `<button class="back" data-c="card">← 新しく登録する画面へ</button><h3 style="font-size:20px;margin:4px 0 6px">前の会員証を戻す</h3>`;
+  if (st.sent) return head + `<p class="small2">${esc(st.mailMask)} に確認コードを送りました。届いたコードを入れてください（10分間有効）。</p>
+    <form id="restC"><label class="sec" for="rsCode">確認コード（6けた）</label><input class="search" id="rsCode" inputmode="numeric" maxlength="6" required autocomplete="one-time-code">
+    ${st.err ? `<p class="rerr" role="alert">${esc(st.err)}</p>` : ''}<button class="btn pri" style="width:100%;margin-top:8px">会員証を戻す</button></form>
+    <p class="small2">ランク・来た回数・出会ってからの日数・推しは、そのまま戻ります。前のLINEの会員証は使えなくなります。</p>`;
+  return head + `<p class="small2">登録したときにメールで届いた「会員番号」と、そのメールアドレスを入れてください。</p>
+  <form id="restF"><label class="sec" for="rsNo">会員番号</label><input class="search" id="rsNo" inputmode="numeric" placeholder="例：00001" required>
+  <label class="sec" for="rsMail">登録したメールアドレス</label><input class="search" type="email" id="rsMail" placeholder="example@mail.com" required autocomplete="email">
+  ${st.err ? `<p class="rerr" role="alert">${esc(st.err)}</p>` : ''}
+  <button class="btn pri" style="width:100%;margin-top:8px">確認コードを送る</button></form>
+  <p class="small2">番号を知っているだけでは戻せないよう、メールに届く確認コードで本人か確かめます。</p>
+  <p class="small2">メールを登録していない場合は、受付スタッフか運営に相談してください。</p>`;
+}
+function joinForm() {
+  return `<button class="back" data-c="card">← 会員証へ戻る</button><h3 style="font-size:20px;margin:4px 0 6px">スタッフ・メンバーの方</h3>
+  <p class="small2">運営からもらった招待コードを入れると、スタッフ画面やメンバー画面が使えるようになります。</p>
+  <form id="joinF"><label class="sec" for="joinCode">招待コード（8けた）</label><input class="search" id="joinCode" autocapitalize="characters" autocomplete="off" required>
+  <button class="btn pri" style="width:100%;margin-top:8px">登録する</button></form>`;
+}
+function renderCust() {
+  if (!S.members.length) { $('pC').innerHTML = `<div class="lhead"><span>${esc(S.group)} 公式</span><small>LINE</small></div><div class="scr"><p class="empty">まだ準備中です。運営がメンバーを登録すると、会員証が作れるようになります。</p></div>`; return; }
+  if (view.c === 'join') { $('pC').innerHTML = `<div class="lhead"><span>${esc(S.group)} 公式</span><small>LINE</small></div><div class="scr">${joinForm()}</div>`; return; }
+  renderCustBase();
+  const scr = $('pC').querySelector('.scr'); const f = S.fans[0];
+  if (scr && (view.c === 'card' || !f.reg)) scr.insertAdjacentHTML('beforeend', `<p style="text-align:center;margin:18px 0 4px"><button class="linkb" data-c="join">スタッフ・メンバーの方はこちら</button></p>`);
+  drawQr();
+}
+
+// ---- スタッフ画面 ----
+function renderStaff() {
+  renderStaffBase();
+  if ($('staffNm')) $('staffNm').textContent = S.staffName;
+  const q = loadQ();
+  q.forEach((o) => { const b = document.querySelector(`#sList button.plus[data-p="${o.fanId}"]`); if (b) { b.textContent = '送信待ち'; b.disabled = true; b.classList.add('done'); } });
+  if ($('qInfo')) $('qInfo').textContent = q.length ? `電波待ち ${q.length}件（電波が戻ると自動で送ります）` : '';
+}
+async function plus(fid, src) {
+  const opId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+  try { const r = await act('plus', { fanId: fid, src, opId }); return r; }
+  catch (e) {
+    if (!e.offline) return;
+    const q = loadQ(); q.push({ fanId: fid, src: 'オフライン', opId }); saveQ(q);
+    const f = fan(fid); if (f) { f.last = S.today; f.visits++; }
+    toast('電波がないので、スマホに保存しました。電波が戻ったら自動で送ります'); renderStaff();
+  }
+}
+let flushing = false;
+async function flushQ() {
+  if (flushing) return; const q = loadQ(); if (!q.length) return; flushing = true;
+  try {
+    while (q.length) { const o = q[0]; try { await api('plus', o); } catch (e) { if (e.offline) break; toast(e.message); } q.shift(); saveQ(q); }
+    if (!q.length) { toast('保存しておいた受付をすべて送りました'); load(); }
+  } finally { flushing = false; }
+}
+window.addEventListener('online', flushQ); setInterval(flushQ, 15000);
+
+// ---- 保存（CSV・画像）----
+function download(name, data, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: type || 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function saveText(name, data, msgEl, okMsg) { download(name, data); toast(okMsg); }
+function saveCsv() { download(`月次データ_${anaM}.csv`, csvMonthly()); toast('月次データを保存しました'); }
+async function kcSave(f, sh) {
+  const k = (window.__kcKey || '') + sh; let it = kcImgs[k]; if (!it) { const c = await kcDraw(f, sh); it = kcImgs[k] = { url: c.toDataURL('image/png'), canvas: c }; }
+  const blob = await new Promise((r) => it.canvas.toBlob(r, 'image/png'));
+  const name = `otaran_${sh}_Lv${Math.max(lvl(f.visits), 0)}.png`;
+  try { const file = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); $('kcMsg').textContent = '保存しました。キーホルダーのアプリから画像を選んでください。'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { download(name, blob, 'image/png'); $('kcMsg').textContent = '保存しました。うまくいかないときは、画像を長押しして保存してください。'; } catch (e) { $('kcMsg').textContent = '画像を長押しして保存してください。'; }
+}
+
+// ---- 管理画面：スタッフ・メンバーの招待 ----
+function renderPeople() {
+  if (!$('staffList')) return;
+  $('staffList').innerHTML = S.staffList.filter((s) => s.active).map((s) => `<li><span><b>${esc(s.name)}</b>（${s.role === 'admin' ? '管理者' : '受付'}）<br><small>${s.linked ? 'LINE登録済み' : `招待コード <b class="code">${esc(s.invite_code || '')}</b>`}</small></span><button class="btn" data-sdis="${s.id}">無効にする</button></li>`).join('') || '<li><span>まだいません</span></li>';
+  $('memList').innerHTML = S.memberAdmin.filter((m) => m.active).map((m) => `<li><span><span class="dot2" style="background:${m.color}"></span><b>${esc(m.name)}</b><br><small>${m.linked ? 'LINE登録済み' : m.invite_code ? `招待コード <b class="code">${esc(m.invite_code)}</b>` : '未登録'}</small></span><button class="btn" data-minv="${m.id}">${m.linked ? 'スマホを替えた' : '招待コードを作る'}</button></li>`).join('') || '<li><span>まだいません</span></li>';
+}
+let setT;
+function saveSettings() {
+  clearTimeout(setT);
+  setT = setTimeout(() => {
+    const th = [...document.querySelectorAll('[data-th]')].map((x) => +x.value), perk = [...document.querySelectorAll('[data-perk]')].map((x) => x.value), msg = [...document.querySelectorAll('[data-msg]')].map((x) => x.value);
+    act('settings', { th, perk, msg, ng: $('ngWords').value.split(/[、,\n]/).map((x) => x.trim()).filter(Boolean), price: { ticket: +$('pTicket').value, cheki: +$('pCheki').value }, oshiDays: +($('oshiDays') ? $('oshiDays').value : S.oshiDays) }).catch(() => {});
+  }, 800);
+}
+
+// ---- 保守センター（BizLab）----
+const PARTN = { line: '公式LINE', card: '会員証画面', staff: 'スタッフ画面', member: 'メンバー画面', admin: '管理画面', server: 'サーバー', db: '台帳', push: 'LINE通知', mail: 'メール' };
+const STL = { ok: ['● 正常', '#EEF8F2', '#1F6B42'], warn: ['▲ 注意', '#FFF6DE', '#7A4F00'], ng: ['✕ 不具合', '#FDE8E7', '#A3201B'], done: ['解決', '#EFEBEE', '#4E4450'] };
+function renderOps() {
+  const d = OPS; if (!d) return; const rk = { ok: 0, warn: 1, ng: 2 };
+  const worst = (p) => Object.values(p).reduce((a, s) => (rk[s] > rk[a] ? s : a), 'ok');
+  const cur = d.companies.find((c) => c.id === OPS_SEL);
+  const badge = (s) => `<span class="ob" style="background:${STL[s][1]};color:${STL[s][2]}">${STL[s][0]}</span>`;
+  const ws = d.companies.map((c) => worst(c.parts));
+  const node = (k) => { if (cur) return badge(cur.parts[k]); const ng = d.companies.filter((c) => c.parts[k] === 'ng').length, wn = d.companies.filter((c) => c.parts[k] === 'warn').length; return badge(ng ? 'ng' : wn ? 'warn' : 'ok') + (ng || wn ? ` ${ng || wn}社` : ''); };
+  const incs = d.incidents.filter((i) => !cur || i.cid === cur.id);
+  $('opsWrap').innerHTML = `<div class="wrap"><div class="opsh"><img src="../img/logo.webp" alt="おたらん" style="height:40px"><div><h2>保守センター</h2><p class="hint" style="margin:0">BizLab専用｜最終点検 ${esc(d.checkedAt)}（開くたびに点検）</p></div><button class="btn" id="opsReload">点検し直す</button></div>
+  <div class="kpis">${[['契約中', d.companies.length + '社'], ['● 正常', ws.filter((s) => s === 'ok').length + '社'], ['▲ 注意', ws.filter((s) => s === 'warn').length + '社'], ['✕ 不具合', ws.filter((s) => s === 'ng').length + '社'], ['対応中の不具合', d.incidents.filter((i) => i.level !== 'done').length + '件']].map(([a, b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+  <div class="grid2" style="margin-top:16px"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>会社一覧</h3><button class="btn ${cur ? '' : 'pri'}" data-opsel="all">全社まとめて見る</button></div>
+  <div class="scroll"><table><thead><tr><th>会社</th><th>状態</th><th class="n">会員</th><th class="n">今月の来場</th><th class="n">前月</th><th>LINE通知</th><th class="n">エラー</th><th class="n">補填</th><th class="n">未対応</th></tr></thead><tbody>
+  ${d.companies.map((c) => { const r = c.push / (c.cap || 200); return `<tr style="${cur && cur.id === c.id ? 'background:#FCE4EC' : ''}"><td><button class="linkb" data-opsel="${c.id}">${esc(c.name)}</button></td><td>${badge(worst(c.parts))}</td><td class="n">${c.fans}</td><td class="n">${c.visits}</td><td class="n">${c.prev}</td><td><b style="color:${r >= 1 ? '#A3201B' : r >= 0.8 ? '#7A4F00' : 'inherit'}">${c.push}／${c.cap}</b></td><td class="n">${c.err}</td><td class="n">${c.fix}</td><td class="n">${c.pending}</td></tr>`; }).join('')}
+  </tbody></table></div><p class="hint">だれのことかわからない数字だけを表示しています（名前・メモ・顔写真は出しません）。</p></div>
+  <div class="panel"><h3>図面：${cur ? esc(cur.name) : '全社まとめ'}</h3><div class="opsmap">
+  <div class="on wide">公式LINE<br>${node('line')}</div>${['card', 'staff', 'member', 'admin'].map((k) => `<div class="on">${PARTN[k]}<br>${node(k)}</div>`).join('')}
+  <div class="on wide dark">サーバー<br>${node('server')}</div>${['db', 'push', 'mail'].map((k) => `<div class="on third">${PARTN[k]}<br>${node(k)}</div>`).join('')}</div></div></div>
+  <div class="panel" style="margin-top:16px"><h3>不具合の一覧</h3>${incs.map((i) => `<div class="rep"><span class="ob" style="background:${STL[i.level][1]};color:${STL[i.level][2]}">${STL[i.level][0]}</span> <b>${esc(i.company)}</b>　場所：${esc(PARTN[i.part] || i.part)}　${esc(i.time)}<br>${esc(i.text)}${i.action ? `<br><small>対応：${esc(i.action)}</small>` : ''}${i.level !== 'done' ? `<div class="clb"><button class="btn" data-inc="${i.id}">解決にする</button></div>` : ''}</div>`).join('') || '<p class="hint">不具合はありません。</p>'}</div></div>`;
+}
+
+// ---- 画面の切り替え ----
+function renderModeBar() {
+  const opts = [['card', '会員証', true], ['staff', 'スタッフ', ROLES.staff], ['member', 'メンバー', ROLES.member], ['admin', '管理', ROLES.admin], ['ops', '保守', ROLES.operator]].filter((x) => x[2]);
+  $('modeBar').innerHTML = opts.length > 1 ? opts.map(([k, t]) => `<button data-mode="${k}" aria-pressed="${MODE === k}">${t}</button>`).join('') : '';
+}
+function toast(s) {
+  const t = $('gToast'); if (!t) return; t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600);
+}
+function showErr(m) { $('boot').hidden = false; $('boot').innerHTML = `<div><img src="../img/logo.webp" alt="おたらん" style="width:160px"><p>${esc(m)}</p><button class="btn pri" id="reloadBtn">開き直す</button></div>`; }
+function render() {
+  document.body.dataset.mode = MODE; renderModeBar();
+  if (MODE === 'ops') { renderOps(); return; }
+  if (!S) return;
+  if (MODE === 'card') renderCust();
+  else if (MODE === 'staff') renderStaff();
+  else if (MODE === 'member') renderMem();
+  else if (MODE === 'admin') { renderAdmin(); renderClaims(); renderNg(); renderBan(); renderAna(); renderAudit(); renderPeople(); if (!settingsDone) { renderSettings(); settingsDone = true; } else renderMembersCounts(); }
+}
+const busy = () => { const a = document.activeElement; return (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || memoConf || scan || celebrate; };
+function startPoll() { clearInterval(polling); polling = setInterval(() => { if (!document.hidden && !busy() && MODE !== 'ops') load(); }, 20000); }
+
+// ---- 操作の受け付け ----
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  try {
+    if (b.dataset.mode) { MODE = b.dataset.mode; settingsDone = false; view.c = 'card'; scan = null; history.replaceState(null, '', '?v=' + MODE); await load(); }
+    else if (b.dataset.p) { const src = b.closest('.scanov') ? 'QR' : '名前で検索'; scan = null; await plus(+b.dataset.p, src); }
+    else if (b.dataset.u) { if (confirm('今日の来場の記録を取り消しますか？')) await act('undo', { fanId: +b.dataset.u }); }
+    else if (b.dataset.c) { view.c = b.dataset.c; if (b.dataset.c === 'restore' && !restoreSt) restoreSt = null; renderCust(); window.scrollTo(0, 0); }
+    else if (b.dataset.ch) { regCh = +b.dataset.ch; document.querySelectorAll('.chb').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
+    else if (b.dataset.old) { regPhotoOk = $('rfa').checked; const keep = { n: $('rn').value, a: $('ra').checked }; regOld = b.dataset.old === '1'; renderCust(); $('rn').value = keep.n; $('ra').checked = keep.a; $('regBtn').disabled = !keep.a; }
+    else if (b.dataset.pick) { regPick = b.dataset.pick; document.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
+    else if (b.dataset.newoshi) { const m = mem(b.dataset.newoshi); if (confirm(`推しを${m.name}に変えますか？`)) { await act('change_oshi', { to: b.dataset.newoshi }); view.c = 'card'; renderCust(); } }
+    else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await act('cheki', { fanId: id, value: Math.max(0, Math.min(999, v.cheki + (+b.dataset.dv))), how: 'btn' }); }
+    else if (b.id === 'csvBtn') saveCsv();
+    else if (b.id === 'audCsv') saveText(`操作の記録_${S.today}.csv`, audCsv(), 'fixMsg', '操作の記録を保存しました');
+    else if (b.id === 'mcOk' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const h = ngHits(c.text); await act('memo', { fanId: c.fid, kind: c.kind, text: c.text }); if (h.length) toast('NGワードらしき文字があったので、運営に通知しました'); }
+    else if (b.id === 'mcNo' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const fm = document.querySelector(`#pM form.memo[data-kind="${c.kind}"]`); if (fm) { fm.t.value = c.text; fm.t.focus(); } }
+    else if (b.dataset.kcs) kcSave(fan(view.fan), b.dataset.kcs);
+    else if (b.id === 'fixGo') { await act('compensate', { fanId: +$('fixWho').value, date: $('fixDate').value, reason: $('fixWhy').value, memo: $('fixMemo').value.trim() }); $('fixMemo').value = ''; }
+    else if (b.dataset.fixrep) { const r = S.reports.find((x) => x.id === +b.dataset.fixrep); const why = S.audit.some((a) => a.fan === r.fan && a.date === r.date && a.res === 'ng') ? '端末・通信の不具合' : 'スタッフの押し忘れ'; await act('compensate', { fanId: r.fan, date: r.date, reason: why, memo: 'お客の申告より', repId: r.id }); }
+    else if (b.dataset.norep) await act('report_no', { repId: +b.dataset.norep });
+    else if (b.id === 'banGo') { if (confirm('このお客を出禁にしますか？')) await act('ban', { fanId: +$('banWho').value, reason: $('banWhy').value, memo: $('banMemo').value.trim() }); }
+    else if (b.dataset.banq) { banPre = b.dataset.banq; renderBan(); $('banPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('banWhy').value = BANR[1]; }
+    else if (b.dataset.unban) await act('unban', { fanId: +b.dataset.unban });
+    else if (b.dataset.al) await act('alert_done', { id: +b.dataset.al });
+    else if (b.dataset.ok) { const id = +b.dataset.ok; await act('approve', { fanId: id, first: ($('cf' + id) || {}).value, visits: ($('cv' + id) || {}).value }); }
+    else if (b.dataset.ng) await act('reject', { fanId: +b.dataset.ng });
+    else if (b.dataset.det) { view.det = +b.dataset.det; renderMem(); }
+    else if (b.id === 'memBack') { view.det = null; renderMem(); }
+    else if (b.id === 'closeCel') { celebrate = null; view.c = 'card'; renderCust(); }
+    else if (b.id === 'scanBtn') {
+      if (!(liff.isInClient() && liff.scanCodeV2)) { toast('QRの読み取りはLINEアプリの中で使えます。名前で探してください'); return; }
+      const r = await liff.scanCodeV2(); if (!r || !r.value) return;
+      const res = await act('scan', { qr: r.value }); scan = res.fanId; renderStaff();
+    }
+    else if (b.id === 'scanClose') { scan = null; renderStaff(); }
+    else if (b.dataset.addmem) { const n = S.members.filter((m) => m.g === b.dataset.addmem).length + 1; const res = await act('member_add', { groupId: b.dataset.addmem, name: 'メンバー' + n }); renderSettings(); if (res.invite) toast(`メンバーを追加しました。招待コード：${res.invite}`); }
+    else if (b.id === 'addGrp') { await act('group_add', { name: '新しいグループ' }); renderSettings(); }
+    else if (b.id === 'addStaff') { const name = $('newStaffName').value.trim(); if (!name) { toast('名前を入れてください'); return; } const res = await act('staff_add', { name, role: $('newStaffRole').value }); $('newStaffName').value = ''; toast(`招待コード：${res.invite}（本人に伝えてください）`); }
+    else if (b.dataset.sdis) { if (confirm('このスタッフを無効にしますか？（スマホをなくしたときなど）')) await act('staff_disable', { id: b.dataset.sdis }); }
+    else if (b.dataset.minv) { const res = await act('member_invite', { id: b.dataset.minv }); toast(`招待コード：${res.invite}（本人に伝えてください）`); }
+    else if (b.id === 'richBtn') { if (confirm('公式LINEの下のメニューを、おたらんのメニューにしますか？')) await act('richmenu', {}); }
+    else if (b.dataset.opsel) { OPS_SEL = b.dataset.opsel; renderOps(); }
+    else if (b.dataset.inc) { await act('incident_close', { id: +b.dataset.inc }); }
+    else if (b.id === 'opsReload') { await load(); }
+    else if (b.id === 'reloadBtn') { location.reload(); }
+  } catch (err) { /* act() がメッセージを表示済み */ }
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  try {
+    if (t.dataset && t.dataset.cki !== undefined) { await act('cheki', { fanId: +t.dataset.cki, value: Math.max(0, Math.min(999, parseInt(t.value) || 0)), how: 'input' }); return; }
+    if (t.id === 'staffGrp') { view.sg = t.value; renderStaff(); return; }
+    if (t.id === 'anaGrp') { anaG = t.value; renderAna(); return; }
+    if (t.id === 'anaMonth') { anaM = t.value; renderAna(); return; }
+    if (t.id === 'logFan') { logFan = t.value; renderAudit(); return; }
+    if (t.id === 'logType') { logType = t.value; renderAudit(); return; }
+    if (t.dataset && t.dataset.gn !== undefined) { await act('group_rename', { id: S.groups[+t.dataset.gn].id, name: t.value || '—' }); return; }
+    if (t.dataset && t.dataset.mn !== undefined) { await act('member_update', { id: S.members[+t.dataset.mn].id, name: t.value || '—' }); return; }
+    if (t.dataset && t.dataset.mc !== undefined) { await act('member_update', { id: S.members[+t.dataset.mc].id, color: t.value }); return; }
+    if ((t.dataset && (t.dataset.th !== undefined || t.dataset.perk !== undefined || t.dataset.msg !== undefined)) || ['ngWords', 'pTicket', 'pCheki', 'oshiDays'].includes(t.id)) { saveSettings(); return; }
+    if (t.id === 'ra') $('regBtn').disabled = !t.checked;
+    if (t.id === 'rf' && t.files[0]) { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), z = 240, k = Math.min(im.width, im.height); c.width = c.height = z; c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, z, z); regPhoto = c.toDataURL('image/jpeg', 0.85); $('rfPrev').innerHTML = `<img src="${regPhoto}" alt="選んだ顔写真">`; }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); }
+  } catch (err) {}
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'q') renderStaff(); });
+document.addEventListener('submit', async (e) => {
+  e.preventDefault(); const t = e.target;
+  try {
+    if (t.id === 'regF') {
+      const n = $('rn').value.trim(); if (!n) return; $('regBtn').disabled = true;
+      await act('register', { name: n, ch: regCh, oshi: regPick, agree: $('ra').checked, email: ($('rm').value || '').trim(), consent: $('rfa').checked, photo: regPhoto && $('rfa').checked ? regPhoto : '', birth: parseInt($('rb').value) || null, old: regOld ? { first: $('ro').value, visits: $('rv').value, proof: $('rp').value } : null });
+      regOld = false; regPhoto = ''; view.c = 'card'; renderCust(); return;
+    }
+    if (t.id === 'repF') { await act('report', { date: $('repD').value, how: $('repW').value }); return; }
+    if (t.id === 'restF') { try { const r = await api('restore_start', { no: $('rsNo').value, mail: $('rsMail').value }); restoreSt = { sent: true, mailMask: r.res.mailMask }; } catch (err) { restoreSt = { err: err.message }; } renderCust(); return; }
+    if (t.id === 'restC') { try { const j = await api('restore_verify', { code: $('rsCode').value }); restoreSt = null; view.c = 'card'; apply(j); toast('会員証を新しいLINEに戻しました'); } catch (err) { restoreSt = { ...restoreSt, err: err.message }; renderCust(); } return; }
+    if (t.id === 'noteF') { const v = $('noteT').value.trim(); if (!v) return; await act('note', { text: v }); return; }
+    if (t.id === 'joinF') { await act('join', { code: $('joinCode').value }); view.c = 'card'; renderCust(); return; }
+    const fm = t.closest('.memo'); if (!fm || !fm.t) return;
+    const v = fm.t.value.trim(); if (!v) return; memoConf = { fid: +fm.dataset.f, kind: fm.dataset.kind || 'talk', text: v }; renderMem();
+  } catch (err) {}
+});
+
+// ---- 起動 ----
+(async () => {
+  try {
+    await liff.init({ liffId: CFG.liffId });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    const v = new URLSearchParams(location.search).get('v') || 'card';
+    if (['card', 'rank', 'talk', 'hist'].includes(v)) { MODE = 'card'; view.c = v; }
+    else if (v === 'join') { MODE = 'card'; view.c = 'join'; }
+    else if (['staff', 'member', 'admin', 'ops'].includes(v)) MODE = v;
+    await load();
+    $('boot').hidden = true; startPoll(); flushQ();
+  } catch (e) { showErr('開けませんでした。LINEで開き直してください。（' + (e.message || e) + '）'); }
+})();
+
+}
+</script>
+</body>
+</html>
