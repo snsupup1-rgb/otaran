@@ -333,6 +333,16 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
 .opsmap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:10px}
 .opsmap .on{grid-column:span 3;border:1.5px solid #E2D3DD;border-radius:12px;padding:10px 6px;text-align:center;font-weight:700;font-size:13px;line-height:1.8;background:#fff;color:#2A1F2D}
 .opsmap .wide{grid-column:span 12}.opsmap .dark{background:#2A1F2D;color:#fff}.opsmap .third{grid-column:span 4}
+.mcard.light{color:#2A1F2D}
+.mcard.light:not(.lv4):not(.lv5){box-shadow:inset 0 0 0 1.5px #E6DFE8}
+.mcard.light .lv{background:rgba(42,31,45,.08)}
+.mcard.light .mbox{background:rgba(255,255,255,.65);border-color:rgba(42,31,45,.28);box-shadow:none}
+.mcard.light .mbox b{text-shadow:none}
+.mcard.light .cardbg{opacity:.45}
+.mcard.light.lv4 h3 .rn{background:linear-gradient(180deg,#8A93AD 10%,#4A5470 60%,#2E3550 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))}
+.mcard.light.lv5 h3 .rn{background:linear-gradient(180deg,#D9A21E 10%,#A77100 60%,#6E4A00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))}
+.chip[aria-pressed=true]{color:var(--i,#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.dot,.dot2{box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 </style>
 <div id="boot"><div><img src="../img/logo.webp" alt="おたらん" style="width:160px"><p>読み込み中…</p></div></div>
 <nav id="modeBar" aria-label="画面の切り替え"></nav>
@@ -491,7 +501,7 @@ const inG=(mid,gid)=>!gid||mem(mid).g===gid;
 const fanInG=(fid,gid)=>{if(!gid)return true;const f=fan(fid);return f?inG(f.oshi,gid):false};
 let anaG='';
 const memOpts=()=>S.groups.map(g=>`<optgroup label="${esc(g.name)}">${S.members.filter(m=>m.g===g.id).map(m=>`<option value="${m.id}" ${m.id===view.mem?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
-function memChips(attr,cur,exclude){return S.groups.map(g=>{const ms=S.members.filter(m=>m.g===g.id&&m.id!==exclude);return ms.length?`<p class="gsub">${esc(g.name)}</p><div class="chips">${ms.map(m=>`<button type="button" class="chip" ${attr}="${m.id}" aria-pressed="${cur===m.id}" style="--c:${m.color}">${esc(m.name)}</button>`).join('')}</div>`:''}).join('')}
+function memChips(attr,cur,exclude){return S.groups.map(g=>{const ms=S.members.filter(m=>m.g===g.id&&m.id!==exclude);return ms.length?`<p class="gsub">${esc(g.name)}</p><div class="chips">${ms.map(m=>`<button type="button" class="chip" ${attr}="${m.id}" aria-pressed="${cur===m.id}" style="--c:${m.color};--i:${ink(m.color)}">${esc(m.name)}</button>`).join('')}</div>`:''}).join('')}
 const fan=id=>S.fans.find(f=>f.id===id);
 const memos=(f,m)=>f.memo[m]||[];
 function init(){S=JSON.parse(JSON.stringify(SEED));S.today=ymd(new Date());S.log=[];S.talk={};S.fans.forEach(f=>S.talk[f.id]=[]);S.alerts=[];S.notes={};S.fans.forEach(f=>{f.of=f.first;f.ov=f.visits;f.hist=[];f.ban=null;f.info={}});{const I={1:['誕生日は12月の終わり・甘いものが好き'],3:['看護学生・うちわを手作りしてくれる'],4:['デビュー前から来ている・地方から月2回']};Object.entries(I).forEach(([id,a])=>{const f=S.fans.find(x=>x.id===+id);if(f)f.info[f.oshi]=a.map(t=>({d:'2026-11-20',t}))})}memoConf=null;S.vis=seedVis();S.osh=seedOsh();S.mails=[];S.restores=[];const EM={10:'miku',11:'nene',1:'yui',2:'mana',3:'rin',4:'saki',5:'aya',6:'kotone',8:'hinata'};S.fans.forEach(f=>{if(EM[f.id])f.email=EM[f.id]+'@example.com'});restoreSt=null;S.audit=[];S.reports=[];auditSeq=0;repMsg='';
@@ -583,13 +593,15 @@ function banFan(id,reason,memo){const f=fan(id);if(!f||f.ban)return;f.ban={date:
 function unbanFan(id){const f=fan(id);if(!f||!f.ban)return;f.ban=null;audit('運営','出禁を解除',id,'');S.talk[id].push({type:'text',text:'会員証の利用停止が解除されました。',date:S.today});toast(`${f.name}さんの出禁を解除しました`);render()}
 function toastDemo(s){toastS=s;clearTimeout(toastT);toastT=setTimeout(()=>{toastS='';renderStaff()},3200)}
 
+function isLt(c){const h=String(c||'').replace('#','');if(!/^[0-9a-fA-F]{6}$/.test(h))return false;const v=[0,2,4].map(i=>{const x=parseInt(h.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.55}
+function ink(c){return isLt(c)?'#2A1F2D':'#fff'}
 function card(f){
   const has=f.visits>=S.th[0],l=Math.max(lvl(f.visits),1),m=mem(f.oshi);
   const nx=has?(S.th[l]??null):S.th[0],base=has?S.th[l-1]:0,nn=has?RNAME[l]:RNAME[0];
   const pct=nx?Math.max(0,Math.min(100,Math.round((f.visits-base)/(nx-base)*100))):100;
   const lvC=has?l:1;
   const lvx=has?l:0;
-  return `<div class="mcard lv${lvC}" style="background:${m.color}"><img class="cardbg" src="../img/card${lvC}.webp" alt=""><i class="holo"></i><i class="shine"></i>
+  return `<div class="mcard lv${lvC}${isLt(m.color)?' light':''}" style="background:${m.color}"><img class="cardbg" src="../img/card${lvC}.webp" alt=""><i class="holo"></i><i class="shine"></i>
     ${[[52,90,0],[46,18,.6],[78,34,1.2],[60,82,1.8],[20,30,.9],[88,70,.3]].map(([x,y,d])=>`<i class="sp" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
     <span class="tier">${lvx>=5?'HALL OF FAME':lvx===4?'SILVER':''}</span>
     <span class="lv">${esc(gname(f.oshi))}｜MEMBER CARD</span>
@@ -604,7 +616,7 @@ function card(f){
   ${pending(f)?`<div class="claimbox"><b>引き継ぎを確認中です</b><br>申請内容：${ym(f.claim.first)}から・約${f.claim.visits}回（${esc(f.claim.proof)}）<br>運営が確認すると、出会ってからの日数と回数が反映されます。</div>`:''}
   <div class="bar" role="img" aria-label="次のランクまで${pct}%"><i style="width:${pct}%"></i></div>
   <p class="next">${nx?`次の「${nn}」まで あと${nx-f.visits}回`:'最高ランクです'}　${esc(m.name)}とは${f.ov}回目</p>
-  <div class="voice"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${m.color}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>${m.name}からのひとこと</b><br>${has?esc(S.msg[l-1]):'初めて来てくれたら、メッセージが届きます'}</div></div>
+  <div class="voice"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${isLt(m.color)?'#8E8193':m.color}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>${m.name}からのひとこと</b><br>${has?esc(S.msg[l-1]):'初めて来てくれたら、メッセージが届きます'}</div></div>
   <div class="qrbox">${qr(f.id)}<div><b>受付で見せてね</b><br><span>会員番号 ${String(f.id).padStart(5,'0')}</span><br><span>今の特典：${has?esc(S.perk[l-1]):'—'}</span></div></div>
   <button class="btn kcb" data-c="kc" style="width:100%;margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 7V3M10 3h4"/></svg>キーホルダー用に保存</button>
   <button class="btn" data-c="oshihen" style="width:100%;margin-top:8px">推しを変える</button>`;
@@ -674,27 +686,28 @@ async function kcDraw(f,shape){
   x.save();x.beginPath();if(shape==='round')x.arc(S/2,S/2,S/2,0,Math.PI*2);else{const r=72;x.moveTo(r,0);x.arcTo(S,0,S,S,r);x.arcTo(S,S,0,S,r);x.arcTo(0,S,0,0,r);x.arcTo(0,0,S,0,r)}x.closePath();x.clip();
   x.fillStyle=m.color;x.fillRect(0,0,S,S);
   try{const bg=await loadImg(`../img/card${has?l:1}.webp`);x.globalCompositeOperation='overlay';x.globalAlpha=.9;const k=Math.max(S/bg.width,S/bg.height);x.drawImage(bg,(S-bg.width*k)/2,(S-bg.height*k)/2,bg.width*k,bg.height*k);x.globalCompositeOperation='source-over';x.globalAlpha=1}catch(e){}
-  const g=x.createLinearGradient(0,S*.55,0,S);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,S,S);
+  const g=x.createLinearGradient(0,S*.55,0,S);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,isLt(m.color)?'rgba(0,0,0,.08)':'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,S,S);
   const tier=has?l:0;
   if(tier>=4){x.globalCompositeOperation='soft-light';const hg=x.createLinearGradient(0,0,S,S);(tier>=5?['#fff3b0','#f2c14e','#ffffff','#e0a526','#fff3b0']:['#ff9ad5','#9ad8ff','#c3ffb5','#fff59a','#d1a8ff']).forEach((c,i,a)=>hg.addColorStop(i/(a.length-1),c));x.globalAlpha=.85;x.fillStyle=hg;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='source-over';
     const sc=tier>=5?'#FFF4C8':'#FFFFFF';[[.12,.42,16],[.86,.36,22],[.2,.78,12],[.8,.8,14],[.92,.58,10],[.08,.62,9],[.7,.12,11]].forEach(([a,b,r])=>star4(x,S*a,S*b,r*1.4,sc))}
   try{const ch=await loadImg(IMG(f.ch,has?l:1));const h=shape==='round'?390:470,w=ch.width*h/ch.height;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18;x.drawImage(ch,shape==='round'?S/2-w/2:S-w-40,S-h-(shape==='round'?36:20),w,h);x.shadowBlur=0}catch(e){}
-  x.fillStyle='#fff';x.textBaseline='alphabetic';const F="'Zen Maru Gothic','Noto Sans JP',sans-serif";
+  const LT=isLt(m.color),INK=LT?'#2A1F2D':'#fff',SHC=LT?'rgba(255,255,255,.7)':'rgba(0,0,0,.35)';x.fillStyle=INK;x.textBaseline='alphabetic';const F="'Zen Maru Gothic','Noto Sans JP',sans-serif";
   const al=shape==='round'?'center':'left',tx=shape==='round'?S/2:52;x.textAlign=al;
-  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;
+  x.shadowColor=SHC;x.shadowBlur=10;
   x.font=`700 26px ${F}`;x.fillText(gname(f.oshi),tx,shape==='round'?120:84);
   {const fs=shape==='round'?58:64,ly=shape==='round'?188:162,txt=`Lv.${has?l:0} ${has?RNAME[l-1]:'まだ0回'}`;x.font=`900 ${fs}px ${F}`;
    let lx=tx;if(tier>=5){const w=x.measureText(txt).width,cw=fs*.95;if(shape==='round'){lx=tx+cw*.55;crownPath(x,tx-w/2-cw*.05+0,ly-fs*.36,cw)}else{crownPath(x,52+cw/2,ly-fs*.36,cw);lx=52+cw+10}}
    if(tier>=4){x.fillStyle=metalGrad(x,ly-fs,ly,tier>=5);x.shadowColor='rgba(40,30,0,.5)';x.shadowBlur=8}
    if(tier>=4){x.save();x.shadowBlur=0;x.lineJoin='round';x.lineWidth=7;x.strokeStyle=tier>=5?'rgba(90,55,0,.75)':'rgba(30,35,75,.7)';x.strokeText(txt,lx,ly);x.restore()}
-   x.fillText(txt,lx,ly);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10}
+   x.fillText(txt,lx,ly);x.fillStyle=INK;x.shadowColor=SHC;x.shadowBlur=10}
   x.font=`700 30px ${F}`;x.fillText(`推し：${m.name}`,tx,shape==='round'?236:218);
   if(shape!=='round'){x.font=`700 28px ${F}`;x.fillText(`${f.name} さん`,tx,262);x.font=`900 40px ${F}`;x.fillText(`出会って ${daysOTxt(f)}`,tx,S-120);x.font=`700 26px ${F}`;x.fillText(`来た回数 ${f.visits}回`,tx,S-76)}
   else{x.font=`700 26px ${F}`;x.fillText(`出会って ${daysOTxt(f)}・${f.visits}回`,tx,276)}
   x.shadowBlur=0;
-  try{const lg=await loadImg('../img/logo_w.webp');const w=shape==='round'?120:150,h=lg.height*w/lg.width;x.globalAlpha=.95;x.drawImage(lg,shape==='round'?S/2-w/2:52,shape==='round'?20:S-h-160-(0),w,h);x.globalAlpha=1}catch(e){}
+  try{const lg=await loadImg(LT?'../img/logo.webp':'../img/logo_w.webp');const w=shape==='round'?120:150,h=lg.height*w/lg.width;x.globalAlpha=.95;x.drawImage(lg,shape==='round'?S/2-w/2:52,shape==='round'?20:S-h-160-(0),w,h);x.globalAlpha=1}catch(e){}
   x.restore();
   const rr=(p)=>{x.beginPath();if(shape==='round')x.arc(S/2,S/2,S/2-p,0,Math.PI*2);else{const r=72-p,a=p,b=S-p;x.moveTo(a+r,a);x.arcTo(b,a,b,b,r);x.arcTo(b,b,a,b,r);x.arcTo(a,b,a,a,r);x.arcTo(a,a,b,a,r);x.closePath()}};
+  if(LT&&tier<4){x.lineWidth=4;x.strokeStyle='#E6DFE8';rr(2);x.stroke()}
   if(tier>=4){const gold=tier>=5;x.lineWidth=gold?22:16;x.strokeStyle=metalGrad(x,0,S,gold);rr(gold?11:8);x.stroke();x.lineWidth=3;x.strokeStyle=gold?'#8A6200':'#8E99B5';rr(gold?24:17);x.stroke();if(gold){x.lineWidth=2;x.strokeStyle='#FFF6C8';rr(4);x.stroke()}
     const lab=gold?'HALL OF FAME':'SILVER';x.font=`900 24px ${F}`;const tw=x.measureText(lab).width+40,ph=40,px=shape==='round'?S/2-tw/2:S-tw-44,py=shape==='round'?S-96:44;
     x.fillStyle=metalGrad(x,py,py+ph,gold);x.beginPath();x.roundRect(px,py,tw,ph,20);x.fill();x.fillStyle=gold?'#5A3B00':'#4A5470';x.textAlign='center';x.textBaseline='middle';x.fillText(lab,px+tw/2,py+ph/2+1);x.textBaseline='alphabetic'}
@@ -744,7 +757,7 @@ function renderCustBase(){
   else if(view.c==='talk'){
     const t=S.talk[f.id];
     body=`<div class="bub">友だち追加ありがとう！下の「会員証」から、あなたのランクが見られます。<div class="t">おたらん公式</div></div>`+
-    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><b>${m.name}より</b><br>${esc(S.msg[x.lv-1])}<br><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
+    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color};color:${ink(m.color)}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><b>${m.name}より</b><br>${esc(S.msg[x.lv-1])}<br><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
     (t.some(x=>x.type==='up')?'':`<p class="note" style="color:#5E5162">ランクが上がると、ここにお知らせが届きます。</p>`)+
     `<form id="noteF" class="memo note2"><input id="noteT" aria-label="推しにひとこと" placeholder="${m.name}にひとこと（特典会の前に届きます）"><button>送る</button></form><p class="small2">送った内容は運営も確認します。連絡先の交換はできません。</p>`;
   }else{
@@ -802,7 +815,7 @@ function renderMem(){
     body=`<p class="sec">今日来てくれた人（${today.length}人）</p>${today.map(fc).join('')||'<p class="empty">まだいません。</p>'}
     <p class="sec" style="margin-top:14px">最近来てくれた人</p>${other.map(fc).join('')||'<p class="empty">いません</p>'}`;
   }
-  $('pM').innerHTML=`<div class="mhead" style="background:${m.color}">${esc(gname(m.id))}｜${esc(m.name)}の画面<small>自分を推している人だけ表示・保存や転送はできません</small></div><div class="scr">${body}</div>${memoConf?memoConfHtml():''}`;
+  $('pM').innerHTML=`<div class="mhead" style="background:${m.color};color:${ink(m.color)}">${esc(gname(m.id))}｜${esc(m.name)}の画面<small>自分を推している人だけ表示・保存や転送はできません</small></div><div class="scr">${body}</div>${memoConf?memoConfHtml():''}`;
   if(memoConf&&$('mcOk'))$('mcOk').focus();
 }
 function memoConfHtml(){const c=memoConf,f=fan(c.fid),hits=ngHits(c.text),info=c.kind==='info';
@@ -909,7 +922,7 @@ function renderBan(){
 function renderNg(){
   $('ngCount').textContent=S.alerts.length?`${S.alerts.length}件`:'0件';
   $('alerts').innerHTML=S.alerts.map(a=>`<div class="al"><div class="alh"><b>${esc(a.who)}</b><span>${md(a.date)} ${a.time}・${esc(a.where)}</span></div>
-  <div class="snap" role="img" aria-label="記録画面"><div class="snh" style="background:${a.color}">${esc(a.screen)}</div><div class="snb">${hl(a.text,a.words)}</div><div class="snf">記録画面（自動作成）・${md(a.date)} ${a.time}</div></div>
+  <div class="snap" role="img" aria-label="記録画面"><div class="snh" style="background:${a.color};color:${ink(a.color)}">${esc(a.screen)}</div><div class="snb">${hl(a.text,a.words)}</div><div class="snf">記録画面（自動作成）・${md(a.date)} ${a.time}</div></div>
   <div class="alw">検知：${a.words.map(w=>`<span>${esc(w)}</span>`).join('')}</div>
   <div class="clb"><button class="btn" data-al="${a.id}">確認済みにする</button>${a.fid&&!fan(a.fid).ban?`<button class="btn danger" data-banq="${a.fid}">このお客を出禁にする</button>`:''}</div></div>`).join('')||'<p class="hint">まだ検知はありません。</p>';
 }
