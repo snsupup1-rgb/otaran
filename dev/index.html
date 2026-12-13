@@ -34,6 +34,13 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offse
 .mcard .kira{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.6px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 2px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;mix-blend-mode:screen;opacity:.5;animation:kira 2.4s ease-in-out infinite}
 @keyframes kira{50%{opacity:.95}}
 @media (prefers-reduced-motion:reduce){.mcard .kira{animation:none;opacity:.7}}
+.annf{display:flex;flex-direction:column;gap:10px}.annf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5E5162}
+.annf select,.annf textarea{border:1.5px solid #CFC6D3;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:#2A1F2D}
+.annf select{min-height:44px}.annf textarea{min-height:110px;resize:vertical}
+.annimg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.annimg img{max-height:90px;border-radius:10px;border:1px solid #E2D3DD}
+.anncount{font-size:13px;font-weight:700;color:#B0124F;margin:0}
+.newsimg{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;background:#F3EEF4}
+.annl img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
 </style>
 <script>window.OTARAN_CONFIG = {"liffId": "2013129886-azSvigVU", "api": "https://qojvvdxkjpxtbeqtwooc.supabase.co/functions/v1/otaran", "liffIdDev": "2013129886-azSvigVU"};</script>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -445,6 +452,11 @@ mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
     <p class="hint" style="margin:0 0 10px">出禁にすると、そのお客様の会員証が使えなくなり、スタッフ画面では入場・記録ができなくなります。メンバー画面からも消えます。理由と日付は記録に残ります。</p>
     <div class="grid2" style="gap:16px"><div class="banf" id="banForm"></div><ul class="log" id="banList"></ul></div>
   </div>
+  <div class="panel ngp" id="annPanel">
+    <h3>イベント告知（画像と文章をLINEで送る）</h3>
+    <p class="hint" style="margin:0 0 10px">好きなタイミングで、画像と文章をお客様のLINEに送れます。送った内容は会員証の「トーク」にも残ります。LINEの通知を送る人数分使います（無料は月200通まで）。</p>
+    <div class="grid2" style="gap:16px"><div class="annf" id="annForm"></div><div><h4 style="margin:0 0 8px">送った告知</h4><ul class="log" id="annList"></ul></div></div>
+  </div>
   <div class="panel ngp" hidden>
     <h3>つながり対策：NGワードの検知（<span id="ngCount">0件</span>）</h3>
     <p class="hint" style="margin:0 0 10px">メンバーのメモをチェックします。NGワードや電話番号・IDらしき文字が出てきたら、運営に通知して記録画面を残します。</p>
@@ -466,13 +478,31 @@ const CH=['地雷系','量産型','天使界隈','サブカル','ギャル','韓
 const IMG=(c,l)=>`../img/c${c}_${l}.webp`;
 const LVV=f=>S.levelBy==='cheki'?(f.mc||0):(f.mv||0);const UNIT=()=>S.levelBy==='cheki'?'枚':'回';const METRIC=()=>S.levelBy==='cheki'?'今月のチェキ':'今月の回数';
 function chekiLv(id,o,n){if(S.levelBy!=='cheki'||o===n)return;const f=fan(id),b=lvl(LVV(f));f.mc=Math.max(0,(f.mc||0)+n-o);const a=lvl(LVV(f));if(a>b){const L=S.log.find(e=>e.fan===id&&e.date===S.today);if(L)L.up=a;S.talk[id].push({type:'up',lv:a,date:S.today});if(view.fan===id)celebrate=a;audit(staffName,'ランクアップ（チェキ）',id,`Lv.${b} → Lv.${a}（ランクアップ通知を送信）`);toast(`${f.name}さんが Lv.${a}「${RNAME[a-1]}」に上がりました`)}renderCust();renderMem()}
+let annImgData='',annConfirm=false;
+function annTargets(to){return S.fans.filter(f=>f.reg&&!f.ban&&(to==='all'||(to.startsWith('g:')&&inG(f.oshi,to.slice(2)))||(to.startsWith('m:')&&f.oshi===to.slice(2))))}
+function annLabel(to){return to==='all'?'全員':to.startsWith('g:')?`${(S.groups.find(g=>g.id===to.slice(2))||{}).name||''}を推している人`:`${mem(to.slice(2)).name}推しの人`}
+function annPayload(){const to=($('annTo')||{}).value||'all',text=(($('annText')||{}).value||'').trim();return {to,text,img:annImgData,n:annTargets(to).length,label:annLabel(to)}}
+function renderAnnounce(){
+  if(!$('annForm'))return;
+  if(!$('annTo')){$('annForm').innerHTML=`<label>送る相手<select id="annTo"></select></label><label>画像（任意）<input type="file" id="annImg" accept="image/*"></label><div class="annimg" id="annPrev"></div><label>文章<textarea id="annText" maxlength="1000" placeholder="例：12/24 クリスマスライブ開催！ 会場：新宿○○ 開場18:00"></textarea></label><p class="anncount" id="annCount"></p><div style="display:flex;gap:8px"><button class="btn pri" id="annSend">送る</button><button class="btn" id="annClear">消す</button></div>`}
+  const sel=$('annTo'),cur=sel.value||'all';
+  sel.innerHTML=`<option value="all">全員</option>`+S.groups.map(g=>`<option value="g:${g.id}">${esc(g.name)}を推している人</option>`).join('')+S.members.map(m=>`<option value="m:${m.id}">${esc(m.name)}推しの人</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'all';
+  $('annPrev').innerHTML=annImgData?`<img src="${annImgData}" alt="送る画像のプレビュー"><button class="btn" id="annImgDel">画像を外す</button>`:'';
+  const n=annTargets(sel.value).length;
+  $('annCount').textContent=`${n}人に送ります（LINEの通知を${n}通使います）`;
+  $('annSend').textContent=annConfirm?`本当に${n}人に送る`:'送る';
+  $('annList').innerHTML=(S.announces||[]).map(a=>`<li class="annl" style="display:flex;gap:10px;align-items:flex-start">${a.img?`<img src="${a.img}" alt="">`:''}<span>${md(a.date)} ${a.time||''}　<b>${esc(a.label)}</b>・${a.n}人<br>${esc(a.text).slice(0,60)}${a.text.length>60?'…':''}</span></li>`).join('')||'<li><span>まだ送っていません</span></li>';
+}
+function toastAdm(m){const n=$('ngNotice');if(!n)return;n.innerHTML=`<b>${esc(m)}</b>`;n.hidden=false;clearTimeout(window.__ta);window.__ta=setTimeout(()=>{n.hidden=true},3500)}
+function annReadImg(file,done){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.85))};im.src=fr.result};fr.readAsDataURL(file)}
 const TIER=l=>l?Math.ceil(l/2):0;
 const ART=(f,l)=>{const m=mem(f.oshi);return S.cardArt==='photo'&&m.photo?m.photo:IMG(f.ch,l)};
 const PSTART=()=>{const rd=+S.resetDay||0;if(!rd)return '2000-01-01';let[y,m,d]=S.today.split('-').map(Number);if(d<rd){m--;if(m<1){m=12;y--}}const P=n=>String(n).padStart(2,'0');return `${y}-${P(m)}-${P(rd)}`};
 const RESETTXT=()=>{const rd=+S.resetDay||0;if(!rd)return '通算の回数で上がります';const[y,m]=PSTART().split('-').map(Number);const nm=m===12?1:m+1;return `毎月${rd}日にリセット（次は${nm}/${rd}）`};
 const SEED={
   group:'STELLA NOIR',
-  price:{ticket:3000,cheki:2000},
+  price:{ticket:500,cheki:1000},
   oshiDays:7,
   groups:[{id:'g1',name:'STELLA NOIR'},{id:'g2',name:'LUNA CROWN'}],
   members:[{id:'ren',name:'レン',color:'#7B61C9',g:'g1'},{id:'haru',name:'ハル',color:'#2E7DBF',g:'g1'},{id:'sora',name:'ソラ',color:'#D63A72',g:'g1'},{id:'yu',name:'ユウ',color:'#E8A33D',g:'g2'},{id:'kai',name:'カイ',color:'#2BA58F',g:'g2'}],
@@ -766,7 +796,7 @@ function renderCustBase(){
   else if(view.c==='talk'){
     const t=S.talk[f.id];
     body=`<div class="bub">友だち追加ありがとう！下の「会員証」から、あなたのランクが見られます。<div class="t">おたらん公式</div></div>`+
-    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color};color:${ink(m.color)}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
+    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color};color:${ink(m.color)}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:x.type==='news'?`<div class="flex"><div class="hd" style="background:#2A1F2D;color:#fff"><div><b>お知らせ</b></div></div>${x.img?`<img class="newsimg" src="${x.img}" alt="お知らせの画像">`:''}<div class="bd">${esc(x.text).replace(/\n/g,'<br>')}<div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
     (t.some(x=>x.type==='up')?'':`<p class="note" style="color:#5E5162">ランクが上がると、ここにお知らせが届きます。</p>`);
   }else{
     const mine=S.log.filter(e=>e.fan===f.id);
@@ -916,6 +946,7 @@ function renderAdmin(){
   const cnt=RNAME.map(()=>0);S.fans.forEach(f=>{const l=lvl(LVV(f));if(l)cnt[l-1]++});const mx=Math.max(1,...cnt);
   $('rbars').innerHTML=cnt.map((c,i)=>`<div class="rbar"><span>Lv.${i+1} ${RNAME[i]}</span><span class="tr"><i style="width:${c/mx*100}%;background:${RCOL[i]}"></i></span><b>${c}人</b></div>`).join('');
   $('log').innerHTML=S.log.map(e=>`<li><span>${md(e.date)} ${e.time}　<b>${esc(fan(e.fan).name)}</b> ${e.fix?'来場（補填）':'来場'}${e.up?`→ Lv.${e.up}に`:''}</span>${e.date===S.today&&!e.fix?`<button class="undo" data-u="${e.fan}">取り消す</button>`:''}</li>`).join('')||'<li><span>まだ記録がありません</span></li>';
+  renderAnnounce();
   $('rlog').innerHTML=S.restores.map(r=>`<li><span>${md(r.date)} ${r.time}　<b>${esc(fan(r.fan).name)}</b> 新しいLINEに復活（${esc(r.mail)}で確認）${fan(r.fan).ban?'・出禁のまま':''}</span></li>`).join('')||'<li><span>まだありません</span></li>';
 }
 function renderBan(){
@@ -1004,11 +1035,11 @@ function toS(d) {
   RNAME.splice(0, RNAME.length, ...d.rankNames);
   const s = { today: d.today, th: d.th, perk: d.perk, resetDay: d.resetDay ?? 1, levelBy: d.levelBy || 'visit', cardArt: d.cardArt || 'char', oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
     groups: d.groups.map((g) => ({ id: g.id, name: g.name })), members: d.members.map((m) => ({ id: m.id, name: m.name, color: m.color, g: m.g, photo: m.photo || '' })),
-    ng: d.ng || [], fans: [], log: [], vis: [], talk: {}, notes: {}, alerts: d.alerts || [], audit: d.audit || [], reports: d.reports || [], restores: d.restores || [], osh: d.osh || [], mails: [],
+    announces: (d.announces || []).map((a) => ({ date: a.date, time: a.time, label: a.label, text: a.text || '', img: a.image || '', n: a.n, ok: a.ok })), ng: d.ng || [], fans: [], log: [], vis: [], talk: {}, notes: {}, alerts: d.alerts || [], audit: d.audit || [], reports: d.reports || [], restores: d.restores || [], osh: d.osh || [], mails: [],
     staffName: d.staffName || '', staffList: d.staff || [], memberAdmin: d.memberAdmin || [] };
   const norm = (f) => ({ memo: {}, info: {}, hist: [], claim: null, photo: '', ...f, mv: f.mv ?? 0, mc: f.mv ?? 0, of: f.of || f.first, ov: f.ov });
   if (d.role === 'fan') {
-    if (d.me) { const f = norm(d.me); s.fans = [f]; s.talk[f.id] = d.talk || []; s.log = (d.log || []).map((e) => ({ ...e, fan: f.id })); s.reports = (d.reports || []).map((r, i) => ({ ...r, id: i + 1, fan: f.id })); }
+    if (d.me) { const f = norm(d.me); s.fans = [f]; s.talk[f.id] = (d.talk || []).map((x) => ({ ...x, img: x.image || '' })); s.log = (d.log || []).map((e) => ({ ...e, fan: f.id })); s.reports = (d.reports || []).map((r, i) => ({ ...r, id: i + 1, fan: f.id })); }
     else { const f = norm({ id: 0, name: '', ch: 1, oshi: s.members[0] ? s.members[0].id : '', reg: false, visits: 0, mv: 0, first: '', last: '', of: '', ov: 0, ban: null }); s.fans = [f]; s.talk[0] = []; }
   } else if (d.role === 'member') {
     s.fans = d.fans.map((f) => { const g = norm(f); g.memo = { [d.me.id]: f.memo }; g.info = { [d.me.id]: f.info }; g.prev = { last: f.prevLast }; s.notes[g.id] = f.notes; (f.log || []).forEach((e) => s.log.push({ ...e, fan: g.id })); return g; });
@@ -1203,6 +1234,14 @@ document.addEventListener('click', async (e) => {
     }
     else if (b.id === 'scanClose') { scan = null; renderStaff(); }
     else if (b.dataset.addmem) { const n = S.members.filter((m) => m.g === b.dataset.addmem).length + 1; const res = await act('member_add', { groupId: b.dataset.addmem, name: 'メンバー' + n }); renderSettings(); if (res.invite) toast(`メンバーを追加しました。招待コード：${res.invite}`); }
+    else if (b.id === 'annImgDel') { annImgData = ''; annConfirm = false; $('annImg').value = ''; renderAnnounce(); }
+    else if (b.id === 'annClear') { annImgData = ''; annConfirm = false; $('annText').value = ''; $('annImg').value = ''; renderAnnounce(); }
+    else if (b.id === 'annSend') {
+      const a = annPayload(); if (!a.text && !a.img) { toast('文章か画像を入れてください'); return; } if (!a.n) { toast('送る相手がいません'); return; }
+      if (!annConfirm) { annConfirm = true; renderAnnounce(); return; }
+      annConfirm = false; b.disabled = true; b.textContent = '送信中…';
+      try { await act('announce', { to: a.to, text: a.text, image: a.img }); annImgData = ''; $('annText').value = ''; $('annImg').value = ''; } finally { b.disabled = false; renderAnnounce(); }
+    }
     else if (b.id === 'addGrp') { await act('group_add', { name: '新しいグループ' }); renderSettings(); }
     else if (b.id === 'addStaff') { const name = $('newStaffName').value.trim(); if (!name) { toast('名前を入れてください'); return; } const res = await act('staff_add', { name, role: $('newStaffRole').value }); $('newStaffName').value = ''; toast(`招待コード：${res.invite}（本人に伝えてください）`); }
     else if (b.dataset.sdis) { if (confirm('このスタッフを無効にしますか？（スマホをなくしたときなど）')) await act('staff_disable', { id: b.dataset.sdis }); }
@@ -1219,6 +1258,8 @@ document.addEventListener('change', async (e) => {
   try {
     if (t.dataset && t.dataset.cki !== undefined) { await act('cheki', { fanId: +t.dataset.cki, value: Math.max(0, Math.min(999, parseInt(t.value) || 0)), how: 'input' }); return; }
     if (t.id === 'staffGrp') { view.sg = t.value; renderStaff(); return; }
+    if (t.id === 'annTo') { annConfirm = false; renderAnnounce(); return; }
+    if (t.id === 'annImg' && t.files[0]) { annReadImg(t.files[0], (u) => { annImgData = u; annConfirm = false; renderAnnounce(); }); return; }
     if (t.id === 'anaGrp') { anaG = t.value; renderAna(); return; }
     if (t.id === 'anaMonth') { anaM = t.value; renderAna(); return; }
     if (t.id === 'logFan') { logFan = t.value; renderAudit(); return; }
