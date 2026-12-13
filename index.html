@@ -31,6 +31,9 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offse
 .celebrate img[src^="data:"]{border-radius:18px;max-height:240px}
 #levelBy,#resetDay,#cardArt{display:block;min-height:44px;border:1.5px solid #E2D3DD;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff;width:100%;max-width:320px;margin-top:4px}
 .aph{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border:1px dashed #b9a9c4;border-radius:10px;padding:4px 8px;cursor:pointer;white-space:nowrap}.aph img{width:26px;height:26px;object-fit:cover;border-radius:6px}
+.mcard .kira{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.6px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 2px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;mix-blend-mode:screen;opacity:.5;animation:kira 2.4s ease-in-out infinite}
+@keyframes kira{50%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){.mcard .kira{animation:none;opacity:.7}}
 </style>
 <script>window.OTARAN_CONFIG = {"liffId": "2013129888-Sl7ARfe3", "api": "https://qojvvdxkjpxtbeqtwooc.supabase.co/functions/v1/otaran", "liffIdDev": "2013129886-azSvigVU"};</script>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -474,7 +477,7 @@ const SEED={
   groups:[{id:'g1',name:'STELLA NOIR'},{id:'g2',name:'LUNA CROWN'}],
   members:[{id:'ren',name:'レン',color:'#7B61C9',g:'g1'},{id:'haru',name:'ハル',color:'#2E7DBF',g:'g1'},{id:'sora',name:'ソラ',color:'#D63A72',g:'g1'},{id:'yu',name:'ユウ',color:'#E8A33D',g:'g2'},{id:'kai',name:'カイ',color:'#2BA58F',g:'g2'}],
   th:[1,2,3,4,5,6,8,10,12,15],resetDay:1,levelBy:'visit',cardArt:'char',
-  perk:['デジタル会員証','推しの色の会員証','ステッカー','チェキ撮影の優先','キラキラの会員証','銀の会員証','名前入りステッカー','金の会員証','記念チェキ','今月の殿堂入り'],
+  perk:['スタンダード会員証','スタンダード・キラ加工','スパークル会員証','スパークル・キラ加工','リボン会員証','リボン・キラ加工','シルバー会員証','シルバー・キラ加工','ゴールド会員証','ゴールド・キラ加工'],
   ng:['LINE','ライン','インスタ','DM','連絡先','電話','番号','会おう','会いたい','外で会','二人で','個人的','裏垢','ID'],
   fans:[
     {id:1,name:'ゆい',ch:1,oshi:'ren',reg:true,visits:9,first:'2026-08-23',last:'2026-12-02',memo:{ren:[{d:'2026-11-15',t:'ネイルを推し色にしてきた'},{d:'2026-12-02',t:'誕生日が12月の終わり'}]}},
@@ -608,7 +611,7 @@ function card(f){
   const pct=nx?Math.max(0,Math.min(100,Math.round((LVV(f)-base)/(nx-base)*100))):100;
   const lvC=has?TIER(l):1;
   const lvx=has?TIER(l):0;
-  return `<div class="mcard lv${lvC}${isLt(m.color)?' light':''}" style="background:${m.color}"><img class="cardbg" src="img/card${lvC}.webp" alt=""><i class="holo"></i><i class="shine"></i>
+  return `<div class="mcard lv${lvC}${isLt(m.color)?' light':''}" style="background:${m.color}"><img class="cardbg" src="img/card${lvC}.webp" alt=""><i class="holo"></i><i class="shine"></i>${has&&l%2===0?'<i class="kira" aria-hidden="true"></i>':''}
     ${[[52,90,0],[46,18,.6],[78,34,1.2],[60,82,1.8],[20,30,.9],[88,70,.3]].map(([x,y,d])=>`<i class="sp" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
     <span class="tier">${lvx>=5?'HALL OF FAME':lvx===4?'SILVER':''}</span>
     <span class="lv">${esc(gname(f.oshi))}｜MEMBER CARD</span>
@@ -696,6 +699,7 @@ async function kcDraw(f,shape){
   const tier=has?TIER(l):0;
   if(tier>=4){x.globalCompositeOperation='soft-light';const hg=x.createLinearGradient(0,0,S,S);(tier>=5?['#fff3b0','#f2c14e','#ffffff','#e0a526','#fff3b0']:['#ff9ad5','#9ad8ff','#c3ffb5','#fff59a','#d1a8ff']).forEach((c,i,a)=>hg.addColorStop(i/(a.length-1),c));x.globalAlpha=.85;x.fillStyle=hg;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='source-over';
     const sc=tier>=5?'#FFF4C8':'#FFFFFF';[[.12,.42,16],[.86,.36,22],[.2,.78,12],[.8,.8,14],[.92,.58,10],[.08,.62,9],[.7,.12,11]].forEach(([a,b,r])=>star4(x,S*a,S*b,r*1.4,sc))}
+  if(has&&l%2===0){[[.32,.18,9],[.55,.5,7],[.16,.92,8],[.6,.9,10],[.95,.16,8],[.42,.7,6],[.05,.3,7]].forEach(([a,b,r])=>star4(x,S*a,S*b,r*1.5,tier>=5?'#FFF4C8':'#FFFFFF'))}
   try{const ch=await loadImg(ART(f,has?l:1));const h=shape==='round'?390:470,w=ch.width*h/ch.height;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18;x.drawImage(ch,shape==='round'?S/2-w/2:S-w-40,S-h-(shape==='round'?36:20),w,h);x.shadowBlur=0}catch(e){}
   const LT=isLt(m.color),INK=LT?'#2A1F2D':'#fff',SHC=LT?'rgba(255,255,255,.7)':'rgba(0,0,0,.35)';x.fillStyle=INK;x.textBaseline='alphabetic';const F="'Zen Maru Gothic','Noto Sans JP',sans-serif";
   const al=shape==='round'?'center':'left',tx=shape==='round'?S/2:52;x.textAlign=al;
