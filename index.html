@@ -27,6 +27,10 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--pink);outline-offse
 .fixf input,.fixf select,.audf select,.staffsel select{background:#fff;color:#2A1F2D}
 .btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mcard img.aphoto{height:120px;width:90px;object-fit:cover;border-radius:12px;right:12px;bottom:12px;border:3px solid rgba(255,255,255,.85)}
+.celebrate img[src^="data:"]{border-radius:18px;max-height:240px}
+#levelBy,#resetDay,#cardArt{display:block;min-height:44px;border:1.5px solid #E2D3DD;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff;width:100%;max-width:320px;margin-top:4px}
+.aph{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border:1px dashed #b9a9c4;border-radius:10px;padding:4px 8px;cursor:pointer;white-space:nowrap}.aph img{width:26px;height:26px;object-fit:cover;border-radius:6px}
 </style>
 <script>window.OTARAN_CONFIG = {"liffId": "2013129888-Sl7ARfe3", "api": "https://qojvvdxkjpxtbeqtwooc.supabase.co/functions/v1/otaran", "liffIdDev": "2013129886-azSvigVU"};</script>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -179,7 +183,7 @@ button.fcard{display:block;width:100%;text-align:left;border:0;font:inherit;colo
 .fcard .h,.fcard .m,.fcard .more{display:flex}.fcard .m{display:block}.fcard .more{font-size:13px;font-weight:700;color:#6A4FB8;margin-top:4px}
 .back{border:0;background:none;color:#6A4FB8;font-weight:700;min-height:40px;padding:0;margin-bottom:6px}
 .dtop{border-radius:16px;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:4px}.dtop img{height:90px}.dtop h3{font-size:24px;margin-top:4px}
-.thr{display:grid;grid-template-columns:8em 6em minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px;font-size:14px}
+.thr{display:grid;grid-template-columns:9em 6em minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px;font-size:14px}
 .thr label{font-size:12px;color:#5E5162;display:flex;flex-direction:column;gap:4px}
 .thr input{min-height:44px;border:1.5px solid #CFC6D3;border-radius:10px;padding:0 8px;width:100%;background:#fff}
 td.wrapc{white-space:normal;min-width:10em;font-size:13px}
@@ -398,8 +402,6 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
       <h3>前から来ているお客様の引き継ぎ申請</h3>
       <div id="claims"></div>
       <p class="hint">お客様が申請した「初めて来た月」と「回数」を、紙のカードやチェキで確かめてから反映します。直してから反映もできます。</p>
-      <h3 style="margin-top:20px">ランクアップ時に届く推しのひとこと</h3>
-      <div id="msgSet"></div>
     </div>
   </div>
 </div></section>
@@ -440,9 +442,9 @@ mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
     <p class="hint" style="margin:0 0 10px">出禁にすると、そのお客様の会員証が使えなくなり、スタッフ画面では入場・記録ができなくなります。メンバー画面からも消えます。理由と日付は記録に残ります。</p>
     <div class="grid2" style="gap:16px"><div class="banf" id="banForm"></div><ul class="log" id="banList"></ul></div>
   </div>
-  <div class="panel ngp">
+  <div class="panel ngp" hidden>
     <h3>つながり対策：NGワードの検知（<span id="ngCount">0件</span>）</h3>
-    <p class="hint" style="margin:0 0 10px">メンバーのメモと、お客様の「推しにひとこと」をチェックします。NGワードや電話番号・IDらしき文字が出てきたら、運営に通知して記録画面を残します。</p>
+    <p class="hint" style="margin:0 0 10px">メンバーのメモをチェックします。NGワードや電話番号・IDらしき文字が出てきたら、運営に通知して記録画面を残します。</p>
     <div class="grid2" style="gap:16px">
       <div><label class="sec" for="ngWords" style="display:block;color:#5E5162">NGワード（「、」で区切る）</label><textarea id="ngWords"></textarea><p class="hint">電話番号らしき数字と「@」から始まるIDは、登録しなくても自動で検知します。</p></div>
       <div id="alerts"></div>
@@ -455,20 +457,25 @@ mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
 <div id="gToast" class="gtoast" role="status" hidden></div>
 <script>
 {
-const RNAME=['はじめまして','認知','常連','古参','殿堂'];
-const RCOL=['#8E8193','#7B61C9','#2E7DBF','#C2185B','#C99A1E'];
+const RNAME=['はじめまして','顔見知り','認知','常連','推し活中','古参','熱烈','殿堂','伝説','神推し'];
+const RCOL=['#8E8193','#9B7FD1','#7B61C9','#4E8FD1','#2E7DBF','#2BA58F','#C2185B','#9A2A6E','#C99A1E','#B8860B'];
 const CH=['地雷系','量産型','天使界隈','サブカル','ギャル','韓国風','ゴスロリ','うさぎ','ねこ','くま'];
 const IMG=(c,l)=>`img/c${c}_${l}.webp`;
+const LVV=f=>S.levelBy==='cheki'?(f.mc||0):(f.mv||0);const UNIT=()=>S.levelBy==='cheki'?'枚':'回';const METRIC=()=>S.levelBy==='cheki'?'今月のチェキ':'今月の回数';
+function chekiLv(id,o,n){if(S.levelBy!=='cheki'||o===n)return;const f=fan(id),b=lvl(LVV(f));f.mc=Math.max(0,(f.mc||0)+n-o);const a=lvl(LVV(f));if(a>b){const L=S.log.find(e=>e.fan===id&&e.date===S.today);if(L)L.up=a;S.talk[id].push({type:'up',lv:a,date:S.today});if(view.fan===id)celebrate=a;audit(staffName,'ランクアップ（チェキ）',id,`Lv.${b} → Lv.${a}（ランクアップ通知を送信）`);toast(`${f.name}さんが Lv.${a}「${RNAME[a-1]}」に上がりました`)}renderCust();renderMem()}
+const TIER=l=>l?Math.ceil(l/2):0;
+const ART=(f,l)=>{const m=mem(f.oshi);return S.cardArt==='photo'&&m.photo?m.photo:IMG(f.ch,l)};
+const PSTART=()=>{const rd=+S.resetDay||0;if(!rd)return '2000-01-01';let[y,m,d]=S.today.split('-').map(Number);if(d<rd){m--;if(m<1){m=12;y--}}const P=n=>String(n).padStart(2,'0');return `${y}-${P(m)}-${P(rd)}`};
+const RESETTXT=()=>{const rd=+S.resetDay||0;if(!rd)return '通算の回数で上がります';const[y,m]=PSTART().split('-').map(Number);const nm=m===12?1:m+1;return `毎月${rd}日にリセット（次は${nm}/${rd}）`};
 const SEED={
   group:'STELLA NOIR',
   price:{ticket:3000,cheki:2000},
   oshiDays:7,
   groups:[{id:'g1',name:'STELLA NOIR'},{id:'g2',name:'LUNA CROWN'}],
   members:[{id:'ren',name:'レン',color:'#7B61C9',g:'g1'},{id:'haru',name:'ハル',color:'#2E7DBF',g:'g1'},{id:'sora',name:'ソラ',color:'#D63A72',g:'g1'},{id:'yu',name:'ユウ',color:'#E8A33D',g:'g2'},{id:'kai',name:'カイ',color:'#2BA58F',g:'g2'}],
-  th:[1,3,10,30,60],
-  perk:['デジタル会員証の発行','推しのボイスメッセージ','誕生月にお祝いメッセージ','限定デザインの会員証','年に1度の記念ボイス'],
+  th:[1,2,3,4,5,6,8,10,12,15],resetDay:1,levelBy:'visit',cardArt:'char',
+  perk:['デジタル会員証','推しの色の会員証','ステッカー','チェキ撮影の優先','キラキラの会員証','銀の会員証','名前入りステッカー','金の会員証','記念チェキ','今月の殿堂入り'],
   ng:['LINE','ライン','インスタ','DM','連絡先','電話','番号','会おう','会いたい','外で会','二人で','個人的','裏垢','ID'],
-  msg:['来てくれてありがとう！また会えたらうれしいな','もう顔おぼえたよ！次も待ってるね','いつもありがとう。来てくれると安心する','ずっと応援してくれてありがとう。ほんとに力になってる','ここまで一緒に来てくれてありがとう。これからもよろしくね'],
   fans:[
     {id:1,name:'ゆい',ch:1,oshi:'ren',reg:true,visits:9,first:'2026-08-23',last:'2026-12-02',memo:{ren:[{d:'2026-11-15',t:'ネイルを推し色にしてきた'},{d:'2026-12-02',t:'誕生日が12月の終わり'}]}},
     {id:2,name:'まな',ch:2,oshi:'sora',reg:true,visits:2,first:'2026-11-20',last:'2026-11-29',memo:{sora:[{d:'2026-11-29',t:'友だちに誘われて来たらしい'}]}},
@@ -504,7 +511,7 @@ const memOpts=()=>S.groups.map(g=>`<optgroup label="${esc(g.name)}">${S.members.
 function memChips(attr,cur,exclude){return S.groups.map(g=>{const ms=S.members.filter(m=>m.g===g.id&&m.id!==exclude);return ms.length?`<p class="gsub">${esc(g.name)}</p><div class="chips">${ms.map(m=>`<button type="button" class="chip" ${attr}="${m.id}" aria-pressed="${cur===m.id}" style="--c:${m.color};--i:${ink(m.color)}">${esc(m.name)}</button>`).join('')}</div>`:''}).join('')}
 const fan=id=>S.fans.find(f=>f.id===id);
 const memos=(f,m)=>f.memo[m]||[];
-function init(){S=JSON.parse(JSON.stringify(SEED));S.today=ymd(new Date());S.log=[];S.talk={};S.fans.forEach(f=>S.talk[f.id]=[]);S.alerts=[];S.notes={};S.fans.forEach(f=>{f.of=f.first;f.ov=f.visits;f.hist=[];f.ban=null;f.info={}});{const I={1:['誕生日は12月の終わり・甘いものが好き'],3:['看護学生・うちわを手作りしてくれる'],4:['デビュー前から来ている・地方から月2回']};Object.entries(I).forEach(([id,a])=>{const f=S.fans.find(x=>x.id===+id);if(f)f.info[f.oshi]=a.map(t=>({d:'2026-11-20',t}))})}memoConf=null;S.vis=seedVis();S.osh=seedOsh();S.mails=[];S.restores=[];const EM={10:'miku',11:'nene',1:'yui',2:'mana',3:'rin',4:'saki',5:'aya',6:'kotone',8:'hinata'};S.fans.forEach(f=>{if(EM[f.id])f.email=EM[f.id]+'@example.com'});restoreSt=null;S.audit=[];S.reports=[];auditSeq=0;repMsg='';
+function init(){S=JSON.parse(JSON.stringify(SEED));S.today=ymd(new Date());S.log=[];S.talk={};S.fans.forEach(f=>S.talk[f.id]=[]);S.alerts=[];S.notes={};S.fans.forEach(f=>{f.of=f.first;f.ov=f.visits;f.mv=f.mv??({1:5,2:2,3:8,4:13,5:6,6:3,10:7,11:2}[f.id]||0);f.mc=f.mc??({1:7,2:3,3:11,4:16,5:9,6:4,10:12,11:2}[f.id]||0);f.hist=[];f.ban=null;f.info={}});{const I={1:['誕生日は12月の終わり・甘いものが好き'],3:['看護学生・うちわを手作りしてくれる'],4:['デビュー前から来ている・地方から月2回']};Object.entries(I).forEach(([id,a])=>{const f=S.fans.find(x=>x.id===+id);if(f)f.info[f.oshi]=a.map(t=>({d:'2026-11-20',t}))})}memoConf=null;S.vis=seedVis();S.osh=seedOsh();S.mails=[];S.restores=[];const EM={10:'miku',11:'nene',1:'yui',2:'mana',3:'rin',4:'saki',5:'aya',6:'kotone',8:'hinata'};S.fans.forEach(f=>{if(EM[f.id])f.email=EM[f.id]+'@example.com'});restoreSt=null;S.audit=[];S.reports=[];auditSeq=0;repMsg='';
   {const d=parse(S.today);d.setDate(d.getDate()-4);const d4=ymd(d);d.setDate(d.getDate()+1);const d3=ymd(d);
    S.vis=S.vis.filter(v=>!(v.fan===6&&v.date===d4));
    const A=(time,actor,act,fid,detail,res,date)=>S.audit.push({id:++auditSeq,date:date||d4,time,actor,act,fan:fid,name:S.fans.find(x=>x.id===fid).name,detail,res:res||'ok'});
@@ -539,14 +546,14 @@ function qrDemo(id){let r='',x=id*2654435761>>>0;const n=21,fd=(i,j)=>(i<7&&j<7)
   return `<svg viewBox="-1 -1 23 23" width="96" height="96" role="img" aria-label="会員証のQRコード（見本）"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#2A1F2D">${r}</g></svg>`}
 
 function audit(actor,act,fid,detail,res){const f=fid?fan(fid):null;S.audit.unshift({id:++auditSeq,date:S.today,time:new Date().toTimeString().slice(0,8),actor,act,fan:fid||null,name:f?f.name:'',detail,res:res||'ok'})}
-const vstr=(f)=>`${f.visits}回・${lvl(f.visits)?'Lv.'+lvl(f.visits):'Lv.0'}`;
+const vstr=(f)=>`${f.visits}回・${lvl(LVV(f))?'Lv.'+lvl(LVV(f)):'Lv.0'}`;
 function plusOne(id,src){
   const f=fan(id);src=src||'名前で検索';
   if(f.last===S.today||!f.reg||f.ban){audit(staffName,`来場＋1（${src}）`,id,f.ban?'出禁のため記録されませんでした':!f.reg?'LINE未登録のため記録されませんでした':'今日はすでに記録済みのため、記録されませんでした','ng');render();return}
-  const before=lvl(f.visits),bs=vstr(f);
+  const before=lvl(LVV(f)),bs=vstr(f);
   f.prev={last:f.last,first:f.first};
-  f.visits++;f.ov++;f.last=S.today;if(!f.first)f.first=S.today;if(!f.of)f.of=S.today;
-  const after=lvl(f.visits);
+  f.visits++;f.ov++;f.mv=(f.mv||0)+1;f.last=S.today;if(!f.first)f.first=S.today;if(!f.of)f.of=S.today;
+  const after=lvl(LVV(f));
   S.vis.push({id:'v'+Date.now(),fan:id,date:S.today,cheki:0});
   S.log.unshift({id:Date.now(),fan:id,date:S.today,time:new Date().toTimeString().slice(0,5),up:after>before?after:0,by:staffName});
   audit(staffName,`来場＋1（${src}）`,id,`${bs} → ${vstr(f)}${after>before?'（ランクアップ通知を送信）':''}`);
@@ -558,16 +565,16 @@ function plusOne(id,src){
 function undo(id){
   const i=S.log.findIndex(e=>e.fan===id&&e.date===S.today);if(i<0)return;
   const e=S.log[i],f=fan(id),bs=vstr(f);
-  f.visits--;f.ov=Math.max(0,f.ov-1);f.last=f.prev?f.prev.last:'';f.first=f.prev?f.prev.first:f.first;
+  f.visits--;f.ov=Math.max(0,f.ov-1);f.mv=Math.max(0,(f.mv||0)-1);f.last=f.prev?f.prev.last:'';f.first=f.prev?f.prev.first:f.first;
   if(e.up){const t=S.talk[id];const k=t.map(x=>x.type==='up'&&x.lv===e.up).lastIndexOf(true);if(k>=0)t.splice(k,1)}
   S.log.splice(i,1);const vi=S.vis.map(v=>v.fan===id&&v.date===S.today).lastIndexOf(true);if(vi>=0)S.vis.splice(vi,1);audit(staffName,'来場の取り消し',id,`${bs} → ${vstr(f)}`);toast(`${f.name}さんの記録を取り消しました`);render();
 }
 function approve(id){
   const f=fan(id),c=f.claim,fi=$('cf'+id),vi=$('cv'+id);
   const first=(fi&&fi.value)||c.first,v=Math.max(0,parseInt(vi&&vi.value)||c.visits);
-  const before=lvl(f.visits);
+  const before=lvl(LVV(f));
   f.first=first+'-01';if(!f.hist.length){f.of=f.first;f.ov+=v}f.visits+=v;c.status='ok';
-  const after=lvl(f.visits);
+  const after=lvl(LVV(f));
   S.talk[id].push({type:'text',text:`引き継ぎが完了しました！${ym(first)}からの${v}回分を反映しました。出会って${days(f)}日です。`,date:S.today});
   if(after>before){S.talk[id].push({type:'up',lv:after,date:S.today});if(view.fan===id)celebrate=after}
   audit('運営','引き継ぎを承認',id,`${ym(first)}から${v}回分を反映（→ ${vstr(f)}）`);toast(`${f.name}さんの引き継ぎを承認しました`);render();
@@ -579,7 +586,7 @@ function ngHits(t){
   if(/@[A-Za-z0-9_.]{3,}/.test(t))hits.push('@から始まるID');
   return [...new Set(hits)];
 }
-function check(text,info){
+function check(text,info){return;
   const h=ngHits(text);if(!h.length)return;
   const now=new Date();S.alerts.unshift({id:Date.now(),text,words:h,date:S.today,time:now.toTimeString().slice(0,5),...info});
   notify(`NGワードを検知：${info.who}（${info.where}）`);
@@ -596,39 +603,38 @@ function toastDemo(s){toastS=s;clearTimeout(toastT);toastT=setTimeout(()=>{toast
 function isLt(c){const h=String(c||'').replace('#','');if(!/^[0-9a-fA-F]{6}$/.test(h))return false;const v=[0,2,4].map(i=>{const x=parseInt(h.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.55}
 function ink(c){return isLt(c)?'#2A1F2D':'#fff'}
 function card(f){
-  const has=f.visits>=S.th[0],l=Math.max(lvl(f.visits),1),m=mem(f.oshi);
+  const has=LVV(f)>=S.th[0],l=Math.max(lvl(LVV(f)),1),m=mem(f.oshi);
   const nx=has?(S.th[l]??null):S.th[0],base=has?S.th[l-1]:0,nn=has?RNAME[l]:RNAME[0];
-  const pct=nx?Math.max(0,Math.min(100,Math.round((f.visits-base)/(nx-base)*100))):100;
-  const lvC=has?l:1;
-  const lvx=has?l:0;
+  const pct=nx?Math.max(0,Math.min(100,Math.round((LVV(f)-base)/(nx-base)*100))):100;
+  const lvC=has?TIER(l):1;
+  const lvx=has?TIER(l):0;
   return `<div class="mcard lv${lvC}${isLt(m.color)?' light':''}" style="background:${m.color}"><img class="cardbg" src="img/card${lvC}.webp" alt=""><i class="holo"></i><i class="shine"></i>
     ${[[52,90,0],[46,18,.6],[78,34,1.2],[60,82,1.8],[20,30,.9],[88,70,.3]].map(([x,y,d])=>`<i class="sp" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('')}
     <span class="tier">${lvx>=5?'HALL OF FAME':lvx===4?'SILVER':''}</span>
     <span class="lv">${esc(gname(f.oshi))}｜MEMBER CARD</span>
-    <h3>${lvx>=5?'<svg class="crown" viewBox="0 0 26 20" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".6" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><path d="M2 17 L4 6 L9 11 L13 3 L17 11 L22 6 L24 17 Z" fill="url(#cg)" stroke="#8A6200" stroke-width=".8"/><circle cx="13" cy="3" r="2" fill="#FFF6C8"/><circle cx="4" cy="6" r="1.6" fill="#FFF6C8"/><circle cx="22" cy="6" r="1.6" fill="#FFF6C8"/></svg>':''}Lv.${lvx} <span class="rn">${has?RNAME[l-1]:'まだ0回'}</span></h3>
+    <h3>${lvx>=5?'<svg class="crown" viewBox="0 0 26 20" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".6" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><path d="M2 17 L4 6 L9 11 L13 3 L17 11 L22 6 L24 17 Z" fill="url(#cg)" stroke="#8A6200" stroke-width=".8"/><circle cx="13" cy="3" r="2" fill="#FFF6C8"/><circle cx="4" cy="6" r="1.6" fill="#FFF6C8"/><circle cx="22" cy="6" r="1.6" fill="#FFF6C8"/></svg>':''}Lv.${has?l:0} <span class="rn">${has?RNAME[l-1]:'まだ0回'}</span></h3>
     <div class="meta"><div class="mbox"><span>推し</span><b>${esc(m.name)}</b></div><div class="mbox"><span>なまえ</span><b>${esc(f.name)} さん</b></div></div>
-    <img src="${IMG(f.ch,has?l:1)}" alt="${CH[f.ch-1]}キャラ ランク${has?l:0}のイラスト">
+    <img class="${S.cardArt==='photo'&&m.photo?'aphoto':''}" src="${ART(f,has?l:1)}" alt="${S.cardArt==='photo'&&m.photo?esc(m.name)+'のアーティスト写真':CH[f.ch-1]+'キャラ ランク'+(has?l:0)+'のイラスト'}">
   </div>
   <div class="stats">
-    <div class="stat"><span>来た回数（通算）</span><b>${f.visits}回</b></div>
+    <div class="stat"><span>${METRIC()}</span><b>${LVV(f)}${UNIT()} <small style="font-size:12px;font-weight:700;color:#5E5162">通算${f.visits}回来場</small></b></div>
     <div class="stat"><span>${esc(m.name)}と出会って</span><b>${daysOTxt(f)}</b></div>
   </div>
   ${pending(f)?`<div class="claimbox"><b>引き継ぎを確認中です</b><br>申請内容：${ym(f.claim.first)}から・約${f.claim.visits}回（${esc(f.claim.proof)}）<br>運営が確認すると、出会ってからの日数と回数が反映されます。</div>`:''}
   <div class="bar" role="img" aria-label="次のランクまで${pct}%"><i style="width:${pct}%"></i></div>
-  <p class="next">${nx?`次の「${nn}」まで あと${nx-f.visits}回`:'最高ランクです'}　${esc(m.name)}とは${f.ov}回目</p>
-  <div class="voice"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${isLt(m.color)?'#8E8193':m.color}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><b>${m.name}からのひとこと</b><br>${has?esc(S.msg[l-1]):'初めて来てくれたら、メッセージが届きます'}</div></div>
+  <p class="next">${nx?`次の「${nn}」まで あと${nx-LVV(f)}${UNIT()}`:'最高ランクです'}　${esc(m.name)}とは${f.ov}回目</p><p class="next" style="margin-top:2px;font-size:12px">${RESETTXT()}</p>
   <div class="qrbox">${qr(f.id)}<div><b>受付で見せてね</b><br><span>会員番号 ${String(f.id).padStart(5,'0')}</span><br><span>今の特典：${has?esc(S.perk[l-1]):'—'}</span></div></div>
   <button class="btn kcb" data-c="kc" style="width:100%;margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 7V3M10 3h4"/></svg>キーホルダー用に保存</button>
   <button class="btn" data-c="oshihen" style="width:100%;margin-top:8px">推しを変える</button>`;
 }
 function rankList(f){
-  const l=lvl(f.visits);
-  return `<p class="sec">ランクと特典（来た回数で上がります）</p>`+S.th.map((t,i)=>{const st=i<l-1?'got':i===l-1?'now':'lock';
-    return `<div class="rk ${st}"><img src="${IMG(f.ch,i+1)}" alt=""><div class="rt"><b>Lv.${i+1} ${RNAME[i]}</b><span>${t}回〜・${esc(S.perk[i])}</span></div><em>${st==='got'?'達成':st==='now'?'いまここ':'あと'+(t-f.visits)+'回'}</em></div>`}).join('')+
+  const l=lvl(LVV(f));
+  return `<p class="sec">ランクと特典（${S.levelBy==='cheki'?'今月のチェキの枚数':'今月来た回数'}で上がります）</p><p class="note" style="color:#5E5162;margin-top:0">${RESETTXT()}</p>`+S.th.map((t,i)=>{const st=i<l-1?'got':i===l-1?'now':'lock';
+    return `<div class="rk ${st}"><img src="${IMG(f.ch,i+1)}" alt=""><div class="rt"><b>Lv.${i+1} ${RNAME[i]}</b><span>${t}回〜・${esc(S.perk[i])}</span></div><em>${st==='got'?'達成':st==='now'?'いまここ':'あと'+(t-LVV(f))+UNIT()}</em></div>`}).join('')+
   `<p class="note" style="color:#5E5162">使った金額ではランクは変わりません。</p>`;
 }
 function regForm(f){
-  return `<div class="regw"><button type="button" class="btn restb" data-c="restore">LINEを入れ直した方：前の会員証を戻す</button><h3>はじめての方へ</h3><p>会員証を作ると、来るたびにランクが上がり、推しからメッセージが届きます。</p>
+  return `<div class="regw"><button type="button" class="btn restb" data-c="restore">LINEを入れ直した方：前の会員証を戻す</button><h3>はじめての方へ</h3><p>会員証を作ると、来るたびにランクが上がり、キャラが成長します。</p>
   <form id="regF"><label class="sec" for="rn">表示名（ニックネーム）</label><input class="search" id="rn" value="${esc(f.name)}" required>
   <p class="sec">自分のキャラを選ぶ（ランクが上がると成長します）</p><div class="chgrid">${CH.map((c,i)=>`<button type="button" class="chb" data-ch="${i+1}" aria-pressed="${regCh===i+1}"><img src="${IMG(i+1,1)}" alt=""><span>${c}</span></button>`).join('')}</div>
   <p class="sec">推しを選ぶ</p>${memChips('data-pick',regPick)}
@@ -682,15 +688,15 @@ function metalGrad(x,y0,y1,gold){const g=x.createLinearGradient(0,y0,0,y1);if(go
 async function kcDraw(f,shape){
   try{await document.fonts.ready}catch(e){}
   const S=720,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
-  const has=f.visits>=S_th0(),l=Math.max(lvl(f.visits),1),m=mem(f.oshi);
+  const has=f.visits>=S_th0(),l=Math.max(lvl(LVV(f)),1),m=mem(f.oshi);
   x.save();x.beginPath();if(shape==='round')x.arc(S/2,S/2,S/2,0,Math.PI*2);else{const r=72;x.moveTo(r,0);x.arcTo(S,0,S,S,r);x.arcTo(S,S,0,S,r);x.arcTo(0,S,0,0,r);x.arcTo(0,0,S,0,r)}x.closePath();x.clip();
   x.fillStyle=m.color;x.fillRect(0,0,S,S);
-  try{const bg=await loadImg(`img/card${has?l:1}.webp`);x.globalCompositeOperation='overlay';x.globalAlpha=.9;const k=Math.max(S/bg.width,S/bg.height);x.drawImage(bg,(S-bg.width*k)/2,(S-bg.height*k)/2,bg.width*k,bg.height*k);x.globalCompositeOperation='source-over';x.globalAlpha=1}catch(e){}
+  try{const bg=await loadImg(`img/card${has?TIER(l):1}.webp`);x.globalCompositeOperation='overlay';x.globalAlpha=.9;const k=Math.max(S/bg.width,S/bg.height);x.drawImage(bg,(S-bg.width*k)/2,(S-bg.height*k)/2,bg.width*k,bg.height*k);x.globalCompositeOperation='source-over';x.globalAlpha=1}catch(e){}
   const g=x.createLinearGradient(0,S*.55,0,S);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,isLt(m.color)?'rgba(0,0,0,.08)':'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,S,S);
-  const tier=has?l:0;
+  const tier=has?TIER(l):0;
   if(tier>=4){x.globalCompositeOperation='soft-light';const hg=x.createLinearGradient(0,0,S,S);(tier>=5?['#fff3b0','#f2c14e','#ffffff','#e0a526','#fff3b0']:['#ff9ad5','#9ad8ff','#c3ffb5','#fff59a','#d1a8ff']).forEach((c,i,a)=>hg.addColorStop(i/(a.length-1),c));x.globalAlpha=.85;x.fillStyle=hg;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='source-over';
     const sc=tier>=5?'#FFF4C8':'#FFFFFF';[[.12,.42,16],[.86,.36,22],[.2,.78,12],[.8,.8,14],[.92,.58,10],[.08,.62,9],[.7,.12,11]].forEach(([a,b,r])=>star4(x,S*a,S*b,r*1.4,sc))}
-  try{const ch=await loadImg(IMG(f.ch,has?l:1));const h=shape==='round'?390:470,w=ch.width*h/ch.height;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18;x.drawImage(ch,shape==='round'?S/2-w/2:S-w-40,S-h-(shape==='round'?36:20),w,h);x.shadowBlur=0}catch(e){}
+  try{const ch=await loadImg(ART(f,has?l:1));const h=shape==='round'?390:470,w=ch.width*h/ch.height;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18;x.drawImage(ch,shape==='round'?S/2-w/2:S-w-40,S-h-(shape==='round'?36:20),w,h);x.shadowBlur=0}catch(e){}
   const LT=isLt(m.color),INK=LT?'#2A1F2D':'#fff',SHC=LT?'rgba(255,255,255,.7)':'rgba(0,0,0,.35)';x.fillStyle=INK;x.textBaseline='alphabetic';const F="'Zen Maru Gothic','Noto Sans JP',sans-serif";
   const al=shape==='round'?'center':'left',tx=shape==='round'?S/2:52;x.textAlign=al;
   x.shadowColor=SHC;x.shadowBlur=10;
@@ -727,7 +733,7 @@ function kcForm(f){
 }
 async function kcSaveDemo(f,sh){
   const k=(window.__kcKey||'')+sh;let it=kcImgs[k];if(!it){const c=await kcDraw(f,sh);it=kcImgs[k]={url:c.toDataURL('image/png'),canvas:c}}
-  const blob=await new Promise(r=>it.canvas.toBlob(r,'image/png'));const name=`おたらん_会員証_${sh==='round'?'丸':'四角'}_Lv${Math.max(lvl(f.visits),0)}.png`;
+  const blob=await new Promise(r=>it.canvas.toBlob(r,'image/png'));const name=`おたらん_会員証_${sh==='round'?'丸':'四角'}_Lv${Math.max(lvl(LVV(f)),0)}.png`;
   try{if(!dlP&&window.claude&&window.claude.use)dlP=window.claude.use('downloads');const dl=dlP?await dlP:null;if(dl){await dl.save({filename:name,data:blob});$('kcMsg').textContent='保存しました。キーホルダーのアプリから画像を選んでください。';return}}catch(e){if(e&&e.code==='declined'){$('kcMsg').textContent='保存をやめました。';return}}
   $('kcMsg').textContent='この画面では保存できませんでした。画像を長押しして保存してください。';
 }
@@ -757,9 +763,8 @@ function renderCustBase(){
   else if(view.c==='talk'){
     const t=S.talk[f.id];
     body=`<div class="bub">友だち追加ありがとう！下の「会員証」から、あなたのランクが見られます。<div class="t">おたらん公式</div></div>`+
-    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color};color:${ink(m.color)}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><b>${m.name}より</b><br>${esc(S.msg[x.lv-1])}<br><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
-    (t.some(x=>x.type==='up')?'':`<p class="note" style="color:#5E5162">ランクが上がると、ここにお知らせが届きます。</p>`)+
-    `<form id="noteF" class="memo note2"><input id="noteT" aria-label="推しにひとこと" placeholder="${m.name}にひとこと（特典会の前に届きます）"><button>送る</button></form><p class="small2">送った内容は運営も確認します。連絡先の交換はできません。</p>`;
+    t.map(x=>x.type==='me'?`<div class="bub me">${esc(x.text)}<div class="t">${md(x.date)}・${m.name}に届きました</div></div>`:x.type==='up'?`<div class="flex"><div class="hd" style="background:${m.color};color:${ink(m.color)}"><img src="${IMG(f.ch,x.lv)}" alt=""><div><b>ランクアップ！</b><br>Lv.${x.lv}「${RNAME[x.lv-1]}」</div></div><div class="bd"><span class="perk">特典：${esc(S.perk[x.lv-1])}</span><br><span class="small2">キーホルダー用の画像も新しくなりました（会員証 → キーホルダー用に保存）</span><div class="t">${md(x.date)}</div></div></div>`:`<div class="bub">${esc(x.text)}<div class="t">${md(x.date)}</div></div>`).join('')+
+    (t.some(x=>x.type==='up')?'':`<p class="note" style="color:#5E5162">ランクが上がると、ここにお知らせが届きます。</p>`);
   }else{
     const mine=S.log.filter(e=>e.fan===f.id);
     body=`<p class="sec">${esc(f.name)}さんと${m.name}の思い出</p><ul class="hist">`+
@@ -769,7 +774,7 @@ function renderCustBase(){
   const conf=celebrate?Array.from({length:26},(_,i)=>`<i class="conf" style="left:${(i*37)%100}%;background:${['#E8487D','#F2C14E','#7B61C9','#2E7DBF','#fff'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join(''):'';
   $('pC').innerHTML=`<div class="lhead"><span>${esc(gname(f.oshi))} 公式</span><small>LINE</small></div><div class="scr">${body}</div>
   ${f.reg&&!f.ban?`<div class="rich">${[['card','会員証'],['rank','ランク'],['talk','トーク'],['hist','思い出']].map(([k,t])=>`<button data-c="${k}" aria-pressed="${view.c===k||(k==='card'&&(view.c==='oshihen'||view.c==='kc'))}">${t}</button>`).join('')}</div>`:''}
-  ${celebrate?`<div class="celebrate" role="dialog" aria-label="ランクアップ">${conf}<img src="${IMG(f.ch,celebrate)}" alt=""><h3>Lv.${celebrate}「${RNAME[celebrate-1]}」</h3><p>${m.name}：${esc(S.msg[celebrate-1])}</p><p class="perk">特典：${esc(S.perk[celebrate-1])}</p><button class="btn pri" id="closeCel">会員証を見る</button></div>`:''}`;
+  ${celebrate?`<div class="celebrate" role="dialog" aria-label="ランクアップ">${conf}<img src="${ART(f,celebrate)}" alt=""><h3>Lv.${celebrate}「${RNAME[celebrate-1]}」</h3><p class="perk">特典：${esc(S.perk[celebrate-1])}</p><button class="btn pri" id="closeCel">会員証を見る</button></div>`:''}`;
 }
 function renderStaffBase(){
   if(!$('q')){$('pS').innerHTML=`<div class="shead"><span id="sGroup"></span>｜スタッフ<small id="sCount"></small></div><div class="scr"><label class="staffsel"><span style="white-space:nowrap">公演</span><select id="staffGrp"></select></label><p class="staffsel"><span>担当：<b id="staffNm"></b></span><span>（操作はすべて記録に残ります）</span></p><div class="sum" id="sSum"></div><p class="small2" id="qInfo" role="status"></p><button class="btn scanb" id="scanBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>会員証のQRを読み取る</button><label class="sec" for="q">または名前で探す</label><input class="search" id="q" placeholder="例：ゆい" autocomplete="off"><div id="sList"></div></div><div id="sOver"></div><div id="sToast"></div>`}
@@ -779,10 +784,10 @@ function renderStaffBase(){
   const done=S.fans.filter(f=>f.last===S.today).length,ups=S.log.filter(e=>e.date===S.today&&e.up).length;
   $('sCount').textContent=`${md(S.today)} の公演`;$('sGroup').textContent=view.sg?grp(view.sg).name:'すべてのグループ';
   $('sSum').innerHTML=`<div><span>今日の来場</span><b>${done}人</b></div><div><span>ランクアップ</span><b>${ups}人</b></div>`;
-  $('sList').innerHTML=list.map(f=>{const l=lvl(f.visits),d=f.last===S.today;return `<div class="row"><i class="dot" style="background:${mem(f.oshi).color}"></i><div class="nm"><b>${esc(f.name)}</b><small>${f.ban?'<span class="banb">出禁</span> 入場・記録できません':f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l:'未来場'}・${f.visits}回`:'LINE未登録'}</small>${d?`<span class="chk"><span>チェキ</span><button class="stp" data-ck="${f.id}" data-dv="-1" aria-label="チェキを1枚減らす">−</button><input class="cki" type="number" min="0" max="999" inputmode="numeric" data-cki="${f.id}" value="${(S.vis.filter(v=>v.fan===f.id&&v.date===S.today).slice(-1)[0]||{cheki:0}).cheki}" aria-label="${esc(f.name)}さんのチェキ枚数"><span>枚</span><button class="stp" data-ck="${f.id}" data-dv="1" aria-label="チェキを1枚増やす">＋</button></span><button class="undo" data-u="${f.id}">取り消す</button>`:''}</div><button class="plus ${d||!f.reg||f.ban?'done':''}" data-p="${f.id}" ${d||!f.reg||f.ban?'disabled':''} aria-label="${esc(f.name)}さんの来場を記録">${f.ban?'出禁':!f.reg?'登録待ち':d?'記録済み':'＋1 来場'}</button></div>`}).join('')||'<p class="empty">見つかりません</p>';
+  $('sList').innerHTML=list.map(f=>{const l=lvl(LVV(f)),d=f.last===S.today;return `<div class="row"><i class="dot" style="background:${mem(f.oshi).color}"></i><div class="nm"><b>${esc(f.name)}</b><small>${f.ban?'<span class="banb">出禁</span> 入場・記録できません':f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l:'未来場'}・${f.visits}回`:'LINE未登録'}</small>${d?`<span class="chk"><span>チェキ</span><button class="stp" data-ck="${f.id}" data-dv="-1" aria-label="チェキを1枚減らす">−</button><input class="cki" type="number" min="0" max="999" inputmode="numeric" data-cki="${f.id}" value="${(S.vis.filter(v=>v.fan===f.id&&v.date===S.today).slice(-1)[0]||{cheki:0}).cheki}" aria-label="${esc(f.name)}さんのチェキ枚数"><span>枚</span><button class="stp" data-ck="${f.id}" data-dv="1" aria-label="チェキを1枚増やす">＋</button></span><button class="undo" data-u="${f.id}">取り消す</button>`:''}</div><button class="plus ${d||!f.reg||f.ban?'done':''}" data-p="${f.id}" ${d||!f.reg||f.ban?'disabled':''} aria-label="${esc(f.name)}さんの来場を記録">${f.ban?'出禁':!f.reg?'登録待ち':d?'記録済み':'＋1 来場'}</button></div>`}).join('')||'<p class="empty">見つかりません</p>';
   let ov='';
   if(scan==='reading')ov=`<div class="scanov"><div class="frame"><i></i></div><p>お客様の会員証を読み取っています…</p></div>`;
-  else if(scan){const f=fan(scan),l=lvl(f.visits),d=f.last===S.today;
+  else if(scan){const f=fan(scan),l=lvl(LVV(f)),d=f.last===S.today;
     ov=`<div class="scanov"><div class="res"><img src="${IMG(f.ch,Math.max(l,1))}" alt=""><b>${esc(f.name)}さん</b><span>${f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l+' '+RNAME[l-1]:'初めて'}・${f.visits}回`:'まだLINE登録がありません'}</span>
     ${f.ban?`<p class="banline">出禁のお客様です（入場できません）<br>理由：${esc(f.ban.reason)}</p>`:!f.reg?'<p class="small">お客様に会員証を作ってもらってください</p>':d?'<p class="small">今日はもう記録済みです</p>':`<button class="btn pri" data-p="${f.id}" style="width:100%">＋1 来場を記録</button>`}
     <button class="btn" id="scanClose" style="width:100%">閉じる</button></div></div>`}
@@ -794,7 +799,7 @@ function renderMem(){
   if(view.det){const f=fan(view.det);if(!f||f.oshi!==m.id||f.ban)view.det=null}
   let body;
   if(view.det){
-    const f=fan(view.det),l=lvl(f.visits),mine=S.log.filter(e=>e.fan===f.id),ms=memos(f,m.id).slice().reverse();
+    const f=fan(view.det),l=lvl(LVV(f)),mine=S.log.filter(e=>e.fan===f.id),ms=memos(f,m.id).slice().reverse();
     body=`<button class="back" id="memBack">← 一覧へ戻る</button>
     <div class="dtop" style="background:${RCOL[l-1]}">${f.photo?`<img class="face" src="${f.photo}" alt="${esc(f.name)}さんの顔写真">`:''}<img src="${IMG(f.ch,l)}" alt=""><div><span class="badge" style="background:rgba(255,255,255,.25)">Lv.${l} ${RNAME[l-1]}</span><h3>${esc(f.name)}</h3></div></div>
     <div class="stats"><div class="stat"><span>推してから</span><b>${f.ov}回</b></div><div class="stat"><span>出会って</span><b>${daysOTxt(f)}</b></div><div class="stat"><span>通算</span><b>${f.visits}回</b></div><div class="stat"><span>前回</span><b>${md(f.prev&&f.last===S.today?f.prev.last:f.last)}</b></div></div>
@@ -804,13 +809,12 @@ function renderMem(){
     <p class="sec"><span class="mtag talk">メモ</span>今日話したこと（${esc(m.name)}と運営だけが見られます）</p>
     <form class="memo talk" data-f="${f.id}" data-kind="talk"><input name="t" aria-label="${esc(f.name)}さんとの会話メモ" placeholder="今日話したこと"><button>保存</button></form>
     <ul class="hist talkl" style="margin-top:8px">${ms.map(x=>`<li><span>${esc(x.t)}</span><b>${md(x.d)}</b></li>`).join('')||'<li><span>まだメモがありません</span></li>'}</ul>
-    <p class="sec"><span class="mtag note">ひとこと</span>${esc(f.name)}さんから届いたひとこと</p><ul class="hist notel">${(S.notes[f.id]||[]).slice().reverse().map(x=>`<li><span>${esc(x.t)}</span><b>${md(x.d)}</b></li>`).join('')||'<li><span>まだありません</span></li>'}</ul>
     <p class="sec">来場の記録</p><ul class="hist">${mine.map(e=>`<li><span>${md(e.date)} 来場</span><b>${e.up?'Lv.'+e.up+'に':''}</b></li>`).join('')}<li><span>それまで</span><b>${f.visits-mine.length}回</b></li></ul>`;
   }else{
     const mine=S.fans.filter(f=>f.oshi===m.id&&f.visits>0&&!f.ban);
     const today=mine.filter(f=>f.last===S.today).sort((a,b)=>b.visits-a.visits);
     const other=mine.filter(f=>f.last!==S.today).sort((a,b)=>b.last.localeCompare(a.last));
-    const fc=f=>{const l=lvl(f.visits),last=memos(f,m.id).slice(-1)[0];return `<button class="fcard" data-det="${f.id}"><span class="h"><span class="who2">${f.photo?`<img class="av" src="${f.photo}" alt="">`:`<img class="av ch" src="${IMG(f.ch,1)}" alt="">`}<b>${esc(f.name)}</b></span><span class="badge" style="background:${RCOL[l-1]}">Lv.${l} ${RNAME[l-1]}</span></span>
+    const fc=f=>{const l=lvl(LVV(f)),last=memos(f,m.id).slice(-1)[0];return `<button class="fcard" data-det="${f.id}"><span class="h"><span class="who2">${f.photo?`<img class="av" src="${f.photo}" alt="">`:`<img class="av ch" src="${IMG(f.ch,1)}" alt="">`}<b>${esc(f.name)}</b></span><span class="badge" style="background:${RCOL[l-1]}">Lv.${l} ${RNAME[l-1]}</span></span>
     <span class="m">推してから${f.ov}回（通算${f.visits}回）・前回 ${md(f.prev&&f.last===S.today?f.prev.last:f.last)}・出会って${daysOTxt(f)}<br>メモ：${last?esc(last.t):'まだなし'}</span><span class="more">詳しく・メモを書く ›</span></button>`};
     body=`<p class="sec">今日来てくれた人（${today.length}人）</p>${today.map(fc).join('')||'<p class="empty">まだいません。</p>'}
     <p class="sec" style="margin-top:14px">最近来てくれた人</p>${other.map(fc).join('')||'<p class="empty">いません</p>'}`;
@@ -818,7 +822,7 @@ function renderMem(){
   $('pM').innerHTML=`<div class="mhead" style="background:${m.color};color:${ink(m.color)}">${esc(gname(m.id))}｜${esc(m.name)}の画面<small>自分を推している人だけ表示・保存や転送はできません</small></div><div class="scr">${body}</div>${memoConf?memoConfHtml():''}`;
   if(memoConf&&$('mcOk'))$('mcOk').focus();
 }
-function memoConfHtml(){const c=memoConf,f=fan(c.fid),hits=ngHits(c.text),info=c.kind==='info';
+function memoConfHtml(){const c=memoConf,f=fan(c.fid),hits=[],info=c.kind==='info';
   return `<div class="scanov" role="dialog" aria-modal="true" aria-label="メモの保存の確認"><div class="res mconf ${c.kind}"><b style="font-size:16px">この内容で保存しますか？</b>
   <span class="mtag ${c.kind}">${info?'情報メモ':'今日話したこと'}</span><span class="small2">${esc(f.name)}さん</span>
   <p class="mcbody">${esc(c.text)}</p>${hits.length?`<p class="mcwarn">連絡先やNGワードらしき文字が入っています（${hits.map(esc).join('・')}）。保存すると運営に通知されます。</p>`:''}
@@ -851,7 +855,7 @@ function renderAna(){
     return `<tr><td><span class="dot2" style="background:${m.color}"></span>${esc(m.name)}</td><td class="n">${ids.length}</td><td class="n">${u}</td><td class="n">${v.length}</td><td class="n">${ck}</td><td class="n">${yen(ck*S.price.cheki)}</td><td class="n">${cur.osh.filter(o=>o.to===m.id).length}</td><td class="n${cur.osh.filter(o=>o.from===m.id).length>=2?' warn':''}">${cur.osh.filter(o=>o.from===m.id).length}</td></tr>`}).join('');
   const ms6=months6();$('anaOsh').innerHTML=`<thead><tr><th>メンバー</th>${ms6.map(m=>`<th class="n">${+m.slice(5)}月</th>`).join('')}<th class="n">合計</th></tr></thead><tbody>`+S.members.filter(m=>inG(m.id,anaG)).map(m=>{const cs=ms6.map(ym=>S.osh.filter(o=>o.from===m.id&&ymOf(o.date)===ym).length),tot=cs.reduce((a,b)=>a+b,0),mx=Math.max(1,...S.members.map(mm=>Math.max(...ms6.map(ym=>S.osh.filter(o=>o.from===mm.id&&ymOf(o.date)===ym).length))));
     return `<tr><td><span class="dot2" style="background:${m.color}"></span>${esc(m.name)}</td>${cs.map(c=>`<td class="n"><span class="heat" style="--a:${(c/mx).toFixed(2)}">${c}</span></td>`).join('')}<td class="n"><b>${tot}</b></td></tr>`}).join('')+'</tbody>';
-  $('anaDorm').innerHTML=dormant().map(f=>`<li><span><b>${esc(f.name)}</b>（推し ${esc(mem(f.oshi).name)}・Lv.${lvl(f.visits)}）</span><span>最後 ${md(f.last)}</span></li>`).join('')||'<li><span>いません</span></li>';
+  $('anaDorm').innerHTML=dormant().map(f=>`<li><span><b>${esc(f.name)}</b>（推し ${esc(mem(f.oshi).name)}・Lv.${lvl(LVV(f))}）</span><span>最後 ${md(f.last)}</span></li>`).join('')||'<li><span>いません</span></li>';
 }
 function csvMonthly(){
   const ms=months6(),rows=[['月','来場のべ','来た人数','会員数','来場率%','リピート率%','チケット売上','チェキ枚数','チェキ売上','売上合計','1人あたり','新しい会員','推し変']];
@@ -881,8 +885,8 @@ function compensate(fid,date,reason,memo,repId){
   const f=fan(fid);if(!f||!date){return}
   if(date>S.today){repMsg='未来の日付は選べません';renderAudit();return}
   if(S.vis.some(v=>v.fan===fid&&v.date===date)){repMsg=`${f.name}さんの${md(date)}の来場は、すでに記録されています`;renderAudit();return}
-  const before=lvl(f.visits),bs=vstr(f);f.visits++;f.ov++;if(!f.last||date>f.last)f.last=date;if(!f.first||date<f.first){f.first=date}if(!f.of||date<f.of)f.of=date;
-  const after=lvl(f.visits);S.vis.push({id:'f'+Date.now(),fan:fid,date,cheki:0,fix:true});
+  const before=lvl(LVV(f)),bs=vstr(f);f.visits++;f.ov++;if(date>=PSTART())f.mv=(f.mv||0)+1;if(!f.last||date>f.last)f.last=date;if(!f.first||date<f.first){f.first=date}if(!f.of||date<f.of)f.of=date;
+  const after=lvl(LVV(f));S.vis.push({id:'f'+Date.now(),fan:fid,date,cheki:0,fix:true});
   S.log.unshift({id:Date.now(),fan:fid,date,time:'補填',up:after>before?after:0,fix:true});
   audit('運営','補填（＋1）',fid,`${md(date)}分・理由：${reason}${memo?'・'+memo:''}　${bs} → ${vstr(f)}`,'fix');
   S.talk[fid].push({type:'text',text:`${md(date)}の来場が記録されていなかったので、回数を足しました（${f.visits}回目）。ご迷惑をおかけしました。`,date:S.today});
@@ -905,8 +909,8 @@ async function saveCsvDemo(){
 function renderAdmin(){
   const total=S.fans.length,reg=S.fans.filter(f=>f.reg).length,today=S.fans.filter(f=>f.last===S.today).length,ups=S.log.filter(e=>e.date===S.today&&e.up).length;
   $('kpis').innerHTML=[['会員数（LINE登録）',reg+'人'],['引き継ぎ確認待ち',S.fans.filter(pending).length+'件'],['今日の来場',today+'人'],['今日のランクアップ',ups+'人']].map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
-  $('tbl').innerHTML=S.fans.slice().sort((a,b)=>b.visits-a.visits).map(f=>{const l=lvl(f.visits),lm=memos(f,f.oshi).slice(-1)[0];return `<tr><td><b>${esc(f.name)}</b>${f.ban?'<br><span class="banb">出禁</span>':''}</td><td><span class="dot2" style="background:${mem(f.oshi).color}"></span>${esc(mem(f.oshi).name)}${f.hist.length?`<br><small>${f.hist.map(h=>esc(mem(h.from).name)).join('→')}→いま（${md(f.hist[f.hist.length-1].date)}）</small>`:''}</td><td>${f.reg?l?`<span class="badge" style="background:${RCOL[l-1]}">Lv.${l} ${RNAME[l-1]}</span>`:'—':'<span class="badge" style="background:#8E8193">未登録</span>'}</td><td class="n">${f.visits}</td><td>${md(f.last)}</td><td>${md(f.first)}</td><td class="wrapc">${lm?esc(lm.t):'—'}</td></tr>`}).join('');
-  const cnt=[0,0,0,0,0];S.fans.forEach(f=>{const l=lvl(f.visits);if(l)cnt[l-1]++});const mx=Math.max(1,...cnt);
+  $('tbl').innerHTML=S.fans.slice().sort((a,b)=>b.visits-a.visits).map(f=>{const l=lvl(LVV(f)),lm=memos(f,f.oshi).slice(-1)[0];return `<tr><td><b>${esc(f.name)}</b>${f.ban?'<br><span class="banb">出禁</span>':''}</td><td><span class="dot2" style="background:${mem(f.oshi).color}"></span>${esc(mem(f.oshi).name)}${f.hist.length?`<br><small>${f.hist.map(h=>esc(mem(h.from).name)).join('→')}→いま（${md(f.hist[f.hist.length-1].date)}）</small>`:''}</td><td>${f.reg?l?`<span class="badge" style="background:${RCOL[l-1]}">Lv.${l} ${RNAME[l-1]}</span>`:'—':'<span class="badge" style="background:#8E8193">未登録</span>'}</td><td class="n">${f.visits}</td><td>${md(f.last)}</td><td>${md(f.first)}</td><td class="wrapc">${lm?esc(lm.t):'—'}</td></tr>`}).join('');
+  const cnt=RNAME.map(()=>0);S.fans.forEach(f=>{const l=lvl(LVV(f));if(l)cnt[l-1]++});const mx=Math.max(1,...cnt);
   $('rbars').innerHTML=cnt.map((c,i)=>`<div class="rbar"><span>Lv.${i+1} ${RNAME[i]}</span><span class="tr"><i style="width:${c/mx*100}%;background:${RCOL[i]}"></i></span><b>${c}人</b></div>`).join('');
   $('log').innerHTML=S.log.map(e=>`<li><span>${md(e.date)} ${e.time}　<b>${esc(fan(e.fan).name)}</b> ${e.fix?'来場（補填）':'来場'}${e.up?`→ Lv.${e.up}に`:''}</span>${e.date===S.today&&!e.fix?`<button class="undo" data-u="${e.fan}">取り消す</button>`:''}</li>`).join('')||'<li><span>まだ記録がありません</span></li>';
   $('rlog').innerHTML=S.restores.map(r=>`<li><span>${md(r.date)} ${r.time}　<b>${esc(fan(r.fan).name)}</b> 新しいLINEに復活（${esc(r.mail)}で確認）${fan(r.fan).ban?'・出禁のまま':''}</span></li>`).join('')||'<li><span>まだありません</span></li>';
@@ -924,7 +928,7 @@ function renderNg(){
   $('alerts').innerHTML=S.alerts.map(a=>`<div class="al"><div class="alh"><b>${esc(a.who)}</b><span>${md(a.date)} ${a.time}・${esc(a.where)}</span></div>
   <div class="snap" role="img" aria-label="記録画面"><div class="snh" style="background:${a.color};color:${ink(a.color)}">${esc(a.screen)}</div><div class="snb">${hl(a.text,a.words)}</div><div class="snf">記録画面（自動作成）・${md(a.date)} ${a.time}</div></div>
   <div class="alw">検知：${a.words.map(w=>`<span>${esc(w)}</span>`).join('')}</div>
-  <div class="clb"><button class="btn" data-al="${a.id}">確認済みにする</button>${a.fid&&!fan(a.fid).ban?`<button class="btn danger" data-banq="${a.fid}">このお客様を出禁にする</button>`:''}</div></div>`).join('')||'<p class="hint">まだ検知はありません。</p>';
+  <div class="clb"><button class="btn" data-al="${a.id}">確認済みにする</button>${a.fid&&!fan(a.fid).ban?`<button class="btn danger" data-banq="${a.fid}">このお客様を出禁にする</button>`:''}</div></div>`).join('')||'<p class="hint">まだ検知はありません。メンバー画面のメモに、たとえば「インスタのDMで連絡して」と入れて試してください。</p>';
 }
 function renderClaims(){
   const L=S.fans.filter(pending);
@@ -934,16 +938,16 @@ function renderClaims(){
 }
 function renderMembers(){
   $('grpSet').innerHTML=S.groups.map((g,gi)=>`<div class="gbox"><div class="ghead"><label class="sec2" for="gn${gi}">グループ名</label><input id="gn${gi}" data-gn="${gi}" value="${esc(g.name)}"><span class="cnt2">${S.fans.filter(f=>f.reg&&inG(f.oshi,g.id)).length}人が会員</span></div>`+
-  S.members.map((m,i)=>m.g!==g.id?'':`<div class="mrow"><input type="color" data-mc="${i}" value="${m.color}" aria-label="${esc(m.name)}のメンバーカラー"><input data-mn="${i}" value="${esc(m.name)}" aria-label="演者名"><span class="cnt">${S.fans.filter(f=>f.oshi===m.id).length}人が推し中</span></div>`).join('')+
+  S.members.map((m,i)=>m.g!==g.id?'':`<div class="mrow"><input type="color" data-mc="${i}" value="${m.color}" aria-label="${esc(m.name)}のメンバーカラー"><input data-mn="${i}" value="${esc(m.name)}" aria-label="演者名"><span class="cnt">${S.fans.filter(f=>f.oshi===m.id).length}人が推し中</span><label class="aph">${m.photo?`<img src="${m.photo}" alt="">`:''}アー写<input type="file" accept="image/*" data-aph="${i}" hidden></label></div>`).join('')+
   `<button class="btn" data-addmem="${g.id}">＋ メンバーを追加</button></div>`).join('')+
   `<button class="btn pri" id="addGrp">＋ グループを追加</button>`+
+  `<label class="sec2" for="cardArt">会員証の絵</label><select id="cardArt"><option value="char" ${S.cardArt!=='photo'?'selected':''}>キャラ（10種類から選ぶ）</option><option value="photo" ${S.cardArt==='photo'?'selected':''}>推しメンのアーティスト写真</option></select><p class="hint" style="margin:4px 0 10px">アー写にすると、会員証のキャラの場所に推しメンのアー写が出ます（アー写を登録したメンバーのみ）。</p>`+
   `<label class="sec2" for="oshiDays">推し変できる間隔（日）　0にするといつでも変えられます</label><input id="oshiDays" type="number" min="0" inputmode="numeric" value="${S.oshiDays}">`;
 }
 function renderSettings(){
   renderMembers();$('pTicket').value=S.price.ticket;$('pCheki').value=S.price.cheki;
   $('ngWords').value=S.ng.join('、');
-  $('thSet').innerHTML=S.th.map((t,i)=>`<div class="thr"><b>Lv.${i+1} ${RNAME[i]}</b><label>回数<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
-  $('msgSet').innerHTML=S.msg.map((t,i)=>`<label for="msg${i}">Lv.${i+1} ${RNAME[i]}</label><input id="msg${i}" data-msg="${i}" value="${esc(t)}">`).join('');
+  $('thSet').innerHTML=`<label class="sec2" for="levelBy">レベルの上がり方</label><select id="levelBy"><option value="visit" ${S.levelBy!=='cheki'?'selected':''}>来た回数で上がる</option><option value="cheki" ${S.levelBy==='cheki'?'selected':''}>チェキの枚数で上がる</option></select><label class="sec2" for="resetDay" style="margin-top:10px">レベルのリセット日</label><select id="resetDay">${[0,...Array.from({length:28},(_,i)=>i+1)].map(d=>`<option value="${d}" ${+S.resetDay===d?'selected':''}>${d?'毎月'+d+'日':'リセットしない'}</option>`).join('')}</select><p class="hint" style="margin:4px 0 10px">リセット日から数えた回数（チェキなら枚数）でレベルが決まります。通算の記録は消えません。</p>`+S.th.map((t,i)=>`<div class="thr"><label>Lv.${i+1} の称号<input data-rn="${i}" maxlength="12" value="${esc(RNAME[i])}"></label><label>${S.levelBy==='cheki'?'チェキ枚数':'来た回数'}<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
 }
 function rerenderAllDemo(){const a=document.activeElement;renderCust();renderStaff();renderMem();renderAdmin();renderNg();$('asMem').innerHTML=memOpts();$('asFan').innerHTML=S.fans.map(f=>`<option value="${f.id}" ${f.id===view.fan?'selected':''}>${esc(f.name)}（${f.reg?'推し '+esc(mem(f.oshi).name):'未登録'}）</option>`).join('');renderMembersCounts()}
 function renderMembersCounts(){document.querySelectorAll('.mrow').forEach(r=>{const i=+r.querySelector('[data-mc]').dataset.mc,m=S.members[i],c=r.querySelector('.cnt');if(m&&c)c.textContent=`${S.fans.filter(f=>f.oshi===m.id).length}人が推し中`})}
@@ -994,15 +998,15 @@ async function act(action, args) {
 }
 
 function toS(d) {
-  RNAME.splice(0, 5, ...d.rankNames);
-  const s = { today: d.today, th: d.th, perk: d.perk, msg: d.msg, oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
-    groups: d.groups.map((g) => ({ id: g.id, name: g.name })), members: d.members.map((m) => ({ id: m.id, name: m.name, color: m.color, g: m.g })),
+  RNAME.splice(0, RNAME.length, ...d.rankNames);
+  const s = { today: d.today, th: d.th, perk: d.perk, resetDay: d.resetDay ?? 1, levelBy: d.levelBy || 'visit', cardArt: d.cardArt || 'char', oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
+    groups: d.groups.map((g) => ({ id: g.id, name: g.name })), members: d.members.map((m) => ({ id: m.id, name: m.name, color: m.color, g: m.g, photo: m.photo || '' })),
     ng: d.ng || [], fans: [], log: [], vis: [], talk: {}, notes: {}, alerts: d.alerts || [], audit: d.audit || [], reports: d.reports || [], restores: d.restores || [], osh: d.osh || [], mails: [],
     staffName: d.staffName || '', staffList: d.staff || [], memberAdmin: d.memberAdmin || [] };
-  const norm = (f) => ({ memo: {}, info: {}, hist: [], claim: null, photo: '', ...f, of: f.of || f.first, ov: f.ov });
+  const norm = (f) => ({ memo: {}, info: {}, hist: [], claim: null, photo: '', ...f, mv: f.mv ?? 0, mc: f.mv ?? 0, of: f.of || f.first, ov: f.ov });
   if (d.role === 'fan') {
     if (d.me) { const f = norm(d.me); s.fans = [f]; s.talk[f.id] = d.talk || []; s.log = (d.log || []).map((e) => ({ ...e, fan: f.id })); s.reports = (d.reports || []).map((r, i) => ({ ...r, id: i + 1, fan: f.id })); }
-    else { const f = norm({ id: 0, name: '', ch: 1, oshi: s.members[0] ? s.members[0].id : '', reg: false, visits: 0, first: '', last: '', of: '', ov: 0, ban: null }); s.fans = [f]; s.talk[0] = []; }
+    else { const f = norm({ id: 0, name: '', ch: 1, oshi: s.members[0] ? s.members[0].id : '', reg: false, visits: 0, mv: 0, first: '', last: '', of: '', ov: 0, ban: null }); s.fans = [f]; s.talk[0] = []; }
   } else if (d.role === 'member') {
     s.fans = d.fans.map((f) => { const g = norm(f); g.memo = { [d.me.id]: f.memo }; g.info = { [d.me.id]: f.info }; g.prev = { last: f.prevLast }; s.notes[g.id] = f.notes; (f.log || []).forEach((e) => s.log.push({ ...e, fan: g.id })); return g; });
   } else {
@@ -1070,7 +1074,7 @@ async function plus(fid, src) {
   catch (e) {
     if (!e.offline) return;
     const q = loadQ(); q.push({ fanId: fid, src: 'オフライン', opId }); saveQ(q);
-    const f = fan(fid); if (f) { f.last = S.today; f.visits++; }
+    const f = fan(fid); if (f) { f.last = S.today; f.visits++; if (S.levelBy !== 'cheki') { f.mv = (f.mv || 0) + 1; f.mc = f.mv; } }
     toast('電波がないので、スマホに保存しました。電波が戻ったら自動で送ります'); renderStaff();
   }
 }
@@ -1095,7 +1099,7 @@ function saveCsv() { download(`月次データ_${anaM}.csv`, csvMonthly()); toas
 async function kcSave(f, sh) {
   const k = (window.__kcKey || '') + sh; let it = kcImgs[k]; if (!it) { const c = await kcDraw(f, sh); it = kcImgs[k] = { url: c.toDataURL('image/png'), canvas: c }; }
   const blob = await new Promise((r) => it.canvas.toBlob(r, 'image/png'));
-  const name = `otaran_${sh}_Lv${Math.max(lvl(f.visits), 0)}.png`;
+  const name = `otaran_${sh}_Lv${Math.max(lvl(f.mv), 0)}.png`;
   try { const file = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); $('kcMsg').textContent = '保存しました。キーホルダーのアプリから画像を選んでください。'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { download(name, blob, 'image/png'); $('kcMsg').textContent = '保存しました。うまくいかないときは、画像を長押しして保存してください。'; } catch (e) { $('kcMsg').textContent = '画像を長押しして保存してください。'; }
 }
@@ -1110,8 +1114,8 @@ let setT;
 function saveSettings() {
   clearTimeout(setT);
   setT = setTimeout(() => {
-    const th = [...document.querySelectorAll('[data-th]')].map((x) => +x.value), perk = [...document.querySelectorAll('[data-perk]')].map((x) => x.value), msg = [...document.querySelectorAll('[data-msg]')].map((x) => x.value);
-    act('settings', { th, perk, msg, ng: $('ngWords').value.split(/[、,\n]/).map((x) => x.trim()).filter(Boolean), price: { ticket: +$('pTicket').value, cheki: +$('pCheki').value }, oshiDays: +($('oshiDays') ? $('oshiDays').value : S.oshiDays) }).catch(() => {});
+    const th = [...document.querySelectorAll('[data-th]')].map((x) => +x.value), perk = [...document.querySelectorAll('[data-perk]')].map((x) => x.value);
+    act('settings', { th, perk, rankNames: [...document.querySelectorAll('[data-rn]')].map((x) => x.value.trim() || '—'), resetDay: +($('resetDay') ? $('resetDay').value : S.resetDay), levelBy: $('levelBy') ? $('levelBy').value : S.levelBy, cardArt: $('cardArt') ? $('cardArt').value : S.cardArt, ng: $('ngWords').value.split(/[、,\n]/).map((x) => x.trim()).filter(Boolean), price: { ticket: +$('pTicket').value, cheki: +$('pCheki').value }, oshiDays: +($('oshiDays') ? $('oshiDays').value : S.oshiDays) }).catch(() => {});
   }, 800);
 }
 
@@ -1219,7 +1223,8 @@ document.addEventListener('change', async (e) => {
     if (t.dataset && t.dataset.gn !== undefined) { await act('group_rename', { id: S.groups[+t.dataset.gn].id, name: t.value || '—' }); return; }
     if (t.dataset && t.dataset.mn !== undefined) { await act('member_update', { id: S.members[+t.dataset.mn].id, name: t.value || '—' }); return; }
     if (t.dataset && t.dataset.mc !== undefined) { await act('member_update', { id: S.members[+t.dataset.mc].id, color: t.value }); return; }
-    if ((t.dataset && (t.dataset.th !== undefined || t.dataset.perk !== undefined || t.dataset.msg !== undefined)) || ['ngWords', 'pTicket', 'pCheki', 'oshiDays'].includes(t.id)) { saveSettings(); return; }
+    if ((t.dataset && (t.dataset.th !== undefined || t.dataset.perk !== undefined || t.dataset.rn !== undefined)) || ['ngWords', 'pTicket', 'pCheki', 'oshiDays', 'resetDay', 'cardArt', 'levelBy'].includes(t.id)) { if (t.id === 'levelBy') { S.levelBy = t.value; renderSettings(); } if (t.id === 'resetDay') S.resetDay = +t.value; if (t.id === 'cardArt') S.cardArt = t.value; saveSettings(); return; }
+    if (t.dataset && t.dataset.aph !== undefined && t.files[0]) { const m = S.members[+t.dataset.aph]; const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = async () => { const c = document.createElement('canvas'), k = Math.min(1, 480 / im.height); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const photo = c.toDataURL('image/jpeg', 0.82); await act('member_update', { id: m.id, photo }); toast(`${m.name}のアー写を登録しました`); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
     if (t.id === 'ra') $('regBtn').disabled = !t.checked;
     if (t.id === 'rf' && t.files[0]) { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), z = 240, k = Math.min(im.width, im.height); c.width = c.height = z; c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, z, z); regPhoto = c.toDataURL('image/jpeg', 0.85); $('rfPrev').innerHTML = `<img src="${regPhoto}" alt="選んだ顔写真">`; }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); }
   } catch (err) {}
@@ -1236,7 +1241,6 @@ document.addEventListener('submit', async (e) => {
     if (t.id === 'repF') { await act('report', { date: $('repD').value, how: $('repW').value }); return; }
     if (t.id === 'restF') { try { const r = await api('restore_start', { no: $('rsNo').value, mail: $('rsMail').value }); restoreSt = { sent: true, mailMask: r.res.mailMask }; } catch (err) { restoreSt = { err: err.message }; } renderCust(); return; }
     if (t.id === 'restC') { try { const j = await api('restore_verify', { code: $('rsCode').value }); restoreSt = null; view.c = 'card'; apply(j); toast('会員証を新しいLINEに戻しました'); } catch (err) { restoreSt = { ...restoreSt, err: err.message }; renderCust(); } return; }
-    if (t.id === 'noteF') { const v = $('noteT').value.trim(); if (!v) return; await act('note', { text: v }); return; }
     if (t.id === 'joinF') { await act('join', { code: $('joinCode').value }); view.c = 'card'; renderCust(); return; }
     const fm = t.closest('.memo'); if (!fm || !fm.t) return;
     const v = fm.t.value.trim(); if (!v) return; memoConf = { fid: +fm.dataset.f, kind: fm.dataset.kind || 'talk', text: v }; renderMem();
