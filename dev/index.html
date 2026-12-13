@@ -10,7 +10,7 @@
 <style>
 /* VOICE: 明るく親しみやすいが、売り込み先の運営が「ちゃんと動く製品」と感じる仕上げ
    IDEA: 展示会ブースに並んだ3台のスマホと運営PC。1台を触ると他が反応する
-   PICTURE: 動く3画面（お客・スタッフ・メンバー）そのもの
+   PICTURE: 動く3画面（お客様・スタッフ・メンバー）そのもの
    COLOUR and TYPE: 推しピンク #E8487D 主役、プラム #2A1F2D、紫アクセント。Zen Maru Gothic＋Noto Sans JP
    LAYOUT: 上に3画面のステージ、下に管理画面、最後に他方式との違い */
 :root{color-scheme:light dark;--bg:light-dark(#FFF6F9,#1B1220);--ink:light-dark(#2A1F2D,#F6EEF3);--sub:light-dark(#5E5162,#C9BCCB);--card:light-dark(#FFFFFF,#281C2E);--line:light-dark(#F0CADA,#4A3550);--pink:#E8487D;--deep:light-dark(#B0124F,#FF8DB3);--band:light-dark(#2A1F2D,#120B16)}
@@ -352,8 +352,8 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
 <div id="adminWrap">
 <section class="band admin"><div class="wrap">
   <h2>運営の管理画面（PC）</h2>
-  <p class="lead">お客・スタッフ・メンバーの操作がここに集まります。ランクの基準や、ランクアップ時に届くメッセージも運営が決められます。</p>
-  <div class="panel" style="margin-bottom:20px"><h3>グループとメンバー（複数グループ・メンバーカラー）</h3><div id="grpSet" class="grpSet"></div><p class="hint">グループはいくつでも追加できます。色を変えると、会員証・メンバー画面・スタッフ画面の色がその場で変わります。スタッフ画面では公演のグループを選ぶと、そのグループのお客だけが並びます。</p></div>
+  <p class="lead">お客様・スタッフ・メンバーの操作がここに集まります。ランクの基準や、ランクアップ時に届くメッセージも運営が決められます。</p>
+  <div class="panel" style="margin-bottom:20px"><h3>グループとメンバー（複数グループ・メンバーカラー）</h3><div id="grpSet" class="grpSet"></div><p class="hint">グループはいくつでも追加できます。色を変えると、会員証・メンバー画面・スタッフ画面の色がその場で変わります。スタッフ画面では公演のグループを選ぶと、そのグループのお客様だけが並びます。</p></div>
   <div class="panel" id="peoplePanel" style="margin-bottom:20px"><h3>スタッフ・メンバーの登録（招待コード）</h3>
 <div class="grid2" style="gap:16px"><div><h4 style="margin:0 0 8px">スタッフ</h4><ul class="log" id="staffList"></ul>
 <div class="banf" style="margin-top:10px"><label>名前<input id="newStaffName" placeholder="例：受付 たなか"></label><label>役割<select id="newStaffRole"><option value="staff">受付</option><option value="admin">管理者</option></select></label><button class="btn pri" id="addStaff">招待コードを作る</button></div></div>
@@ -368,7 +368,7 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
     <div class="grid2" style="margin-top:16px">
       <div><h3 style="font-size:16px">月ごとの来場と売上（6か月）</h3><div class="mbh"><span></span><span>来場（のべ）</span><span></span><span>売上</span><span></span></div><div id="anaBars"></div>
         <h3 style="font-size:16px;margin-top:14px">推し変で離れた人数（6か月・メンバー別）</h3><div class="scroll"><table id="anaOsh"></table></div>
-        <p class="hint" style="margin:6px 0 0">数だけを出し、お客の名前は出しません。特典会での対応やSNSの見直しなど、演者への指導やフォローの材料に使えます。</p></div>
+        <p class="hint" style="margin:6px 0 0">数だけを出し、お客様の名前は出しません。特典会での対応やSNSの見直しなど、演者への指導やフォローの材料に使えます。</p></div>
       <div><h3 style="font-size:16px">メンバー別（選んだ月）</h3><div class="scroll"><table><thead><tr><th>メンバー</th><th class="n" title="このメンバーを推している人数">推し</th><th class="n">来た人</th><th class="n">のべ</th><th class="n">チェキ</th><th class="n">チェキ売上</th><th class="n" title="推し変でこのメンバーに来た人数">推し変＋</th><th class="n" title="推し変でこのメンバーから離れた人数">推し変−</th></tr></thead><tbody id="anaMem" class="tight"></tbody></table></div>
       <h3 style="font-size:16px;margin-top:14px">30日以上来ていない人（声かけ候補）</h3><ul class="log" id="anaDorm" style="max-height:150px"></ul></div>
     </div>
@@ -395,9 +395,9 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
       <p class="hint">回数を変えると、全員のランクがその場で計算し直されます。使った金額は見ません。物の特典は景品表示法の上限に注意。</p>
     </div>
     <div class="panel msgs">
-      <h3>前から来ているお客の引き継ぎ申請</h3>
+      <h3>前から来ているお客様の引き継ぎ申請</h3>
       <div id="claims"></div>
-      <p class="hint">お客が申請した「初めて来た月」と「回数」を、紙のカードやチェキで確かめてから反映します。直してから反映もできます。</p>
+      <p class="hint">お客様が申請した「初めて来た月」と「回数」を、紙のカードやチェキで確かめてから反映します。直してから反映もできます。</p>
       <h3 style="margin-top:20px">ランクアップ時に届く推しのひとこと</h3>
       <div id="msgSet"></div>
     </div>
@@ -427,22 +427,22 @@ mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
 <section class="band admin" id="ngPanel" style="padding-top:0"><div class="wrap">
   <div class="panel ngp" id="auditPanel">
     <h3>操作の記録と補填（<span id="repCount">0件</span>の申告）</h3>
-    <p class="hint" style="margin:0 0 10px">受付・運営・お客のすべての操作を、日時・担当・前後の数字つきで残します。記録されなかった操作も残るので、「来たのに回数が増えていない」ときに原因を追って、回数を足せます。</p>
+    <p class="hint" style="margin:0 0 10px">受付・運営・お客様のすべての操作を、日時・担当・前後の数字つきで残します。記録されなかった操作も残るので、「来たのに回数が増えていない」ときに原因を追って、回数を足せます。</p>
     <div class="grid2" style="gap:16px">
-      <div><h4 style="margin:0 0 8px">お客からの申告</h4><div id="repList"></div></div>
+      <div><h4 style="margin:0 0 8px">お客様からの申告</h4><div id="repList"></div></div>
       <div><h4 style="margin:0 0 8px">回数を足す（補填）</h4><div class="fixf" id="fixForm"></div><p class="hint" id="fixMsg" role="status" style="margin:6px 0 0"></p></div>
     </div>
-    <div style="margin-top:16px"><div class="audf"><h4 style="margin:0;flex:1">操作の記録</h4><select id="logFan" aria-label="お客で絞り込む"></select><select id="logType" aria-label="種類で絞り込む"><option value="">すべて</option><option value="ng">記録されなかった操作</option><option value="fix">補填</option></select><button class="btn" id="audCsv">CSVで保存</button></div>
-        <div class="audwrap"><table class="aud"><thead><tr><th>日時</th><th>担当</th><th>操作</th><th>お客</th><th>内容</th><th>結果</th></tr></thead><tbody id="audBody"></tbody></table></div></div>
+    <div style="margin-top:16px"><div class="audf"><h4 style="margin:0;flex:1">操作の記録</h4><select id="logFan" aria-label="お客様で絞り込む"></select><select id="logType" aria-label="種類で絞り込む"><option value="">すべて</option><option value="ng">記録されなかった操作</option><option value="fix">補填</option></select><button class="btn" id="audCsv">CSVで保存</button></div>
+        <div class="audwrap"><table class="aud"><thead><tr><th>日時</th><th>担当</th><th>操作</th><th>お客様</th><th>内容</th><th>結果</th></tr></thead><tbody id="audBody"></tbody></table></div></div>
   </div>
   <div class="panel ngp" id="banPanel">
     <h3>出禁（利用停止）</h3>
-    <p class="hint" style="margin:0 0 10px">出禁にすると、そのお客の会員証が使えなくなり、スタッフ画面では入場・記録ができなくなります。メンバー画面からも消えます。理由と日付は記録に残ります。</p>
+    <p class="hint" style="margin:0 0 10px">出禁にすると、そのお客様の会員証が使えなくなり、スタッフ画面では入場・記録ができなくなります。メンバー画面からも消えます。理由と日付は記録に残ります。</p>
     <div class="grid2" style="gap:16px"><div class="banf" id="banForm"></div><ul class="log" id="banList"></ul></div>
   </div>
   <div class="panel ngp">
     <h3>つながり対策：NGワードの検知（<span id="ngCount">0件</span>）</h3>
-    <p class="hint" style="margin:0 0 10px">メンバーのメモと、お客の「推しにひとこと」をチェックします。NGワードや電話番号・IDらしき文字が出てきたら、運営に通知して記録画面を残します。</p>
+    <p class="hint" style="margin:0 0 10px">メンバーのメモと、お客様の「推しにひとこと」をチェックします。NGワードや電話番号・IDらしき文字が出てきたら、運営に通知して記録画面を残します。</p>
     <div class="grid2" style="gap:16px">
       <div><label class="sec" for="ngWords" style="display:block;color:#5E5162">NGワード（「、」で区切る）</label><textarea id="ngWords"></textarea><p class="hint">電話番号らしき数字と「@」から始まるIDは、登録しなくても自動で検知します。</p></div>
       <div id="alerts"></div>
@@ -485,7 +485,7 @@ const SEED={
 };
 let banPre='';
 let memoConf=null,restoreSt=null,staffName='受付 たなか',auditSeq=0,logFan='',logType='',repMsg='';
-const STAFFS=['受付 たなか','受付 すずき'],FIXR=['スタッフの押し忘れ','別のお客に押した','端末・通信の不具合','システムの不具合','その他'];
+const STAFFS=['受付 たなか','受付 すずき'],FIXR=['スタッフの押し忘れ','別のお客様に押した','端末・通信の不具合','システムの不具合','その他'];
 let S,view={c:'card',fan:1,mem:'ren',seg:'c',det:null},celebrate=null,toastS='',toastT,scan=null,regPick='haru',regCh=1,regOld=false,regPhoto='',regPhotoOk=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -508,7 +508,7 @@ function init(){S=JSON.parse(JSON.stringify(SEED));S.today=ymd(new Date());S.log
   {const d=parse(S.today);d.setDate(d.getDate()-4);const d4=ymd(d);d.setDate(d.getDate()+1);const d3=ymd(d);
    S.vis=S.vis.filter(v=>!(v.fan===6&&v.date===d4));
    const A=(time,actor,act,fid,detail,res,date)=>S.audit.push({id:++auditSeq,date:date||d4,time,actor,act,fan:fid,name:S.fans.find(x=>x.id===fid).name,detail,res:res||'ok'});
-   A('09:12:40','お客','「回数が増えていない」と申告',6,`${md(d4)}の来場（受付で会員証を見せた）`,'ok',d3);
+   A('09:12:40','お客様','「回数が増えていない」と申告',6,`${md(d4)}の来場（受付で会員証を見せた）`,'ok',d3);
    A('18:44:02','受付 すずき','来場＋1（QR）',3,'28回・Lv.3 → 29回・Lv.3');
    A('18:42:31','受付 すずき','来場＋1（QR）',6,'通信が切れたため記録されませんでした（再送なし）','ng');
    A('18:42:10','受付 すずき','QR読み取り',6,'読み取り成功');
@@ -741,7 +741,7 @@ function oshiForm(f){
 }
 function changeOshi(id,to){
   const f=fan(id);if(nextChange(f)||to===f.oshi)return;
-  audit('お客','推し変',id,`${mem(f.oshi).name}（${f.ov}回）→ ${mem(to).name}`);
+  audit('お客様','推し変',id,`${mem(f.oshi).name}（${f.ov}回）→ ${mem(to).name}`);
   f.hist.push({from:f.oshi,to,date:S.today,ov:f.ov});S.osh.push({date:S.today,fan:id,from:f.oshi,to});f.oshi=to;f.of=S.today;f.ov=0;
   S.talk[id].push({type:'text',text:`推しを${mem(to).name}に変えました。ランクと通算の回数はそのまま、${mem(to).name}との思い出は今日から始まります。`,date:S.today});
   view.c='card';if(view.det===id)view.det=null;render();
@@ -781,10 +781,10 @@ function renderStaffBase(){
   $('sSum').innerHTML=`<div><span>今日の来場</span><b>${done}人</b></div><div><span>ランクアップ</span><b>${ups}人</b></div>`;
   $('sList').innerHTML=list.map(f=>{const l=lvl(f.visits),d=f.last===S.today;return `<div class="row"><i class="dot" style="background:${mem(f.oshi).color}"></i><div class="nm"><b>${esc(f.name)}</b><small>${f.ban?'<span class="banb">出禁</span> 入場・記録できません':f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l:'未来場'}・${f.visits}回`:'LINE未登録'}</small>${d?`<span class="chk"><span>チェキ</span><button class="stp" data-ck="${f.id}" data-dv="-1" aria-label="チェキを1枚減らす">−</button><input class="cki" type="number" min="0" max="999" inputmode="numeric" data-cki="${f.id}" value="${(S.vis.filter(v=>v.fan===f.id&&v.date===S.today).slice(-1)[0]||{cheki:0}).cheki}" aria-label="${esc(f.name)}さんのチェキ枚数"><span>枚</span><button class="stp" data-ck="${f.id}" data-dv="1" aria-label="チェキを1枚増やす">＋</button></span><button class="undo" data-u="${f.id}">取り消す</button>`:''}</div><button class="plus ${d||!f.reg||f.ban?'done':''}" data-p="${f.id}" ${d||!f.reg||f.ban?'disabled':''} aria-label="${esc(f.name)}さんの来場を記録">${f.ban?'出禁':!f.reg?'登録待ち':d?'記録済み':'＋1 来場'}</button></div>`}).join('')||'<p class="empty">見つかりません</p>';
   let ov='';
-  if(scan==='reading')ov=`<div class="scanov"><div class="frame"><i></i></div><p>お客の会員証を読み取っています…</p></div>`;
+  if(scan==='reading')ov=`<div class="scanov"><div class="frame"><i></i></div><p>お客様の会員証を読み取っています…</p></div>`;
   else if(scan){const f=fan(scan),l=lvl(f.visits),d=f.last===S.today;
     ov=`<div class="scanov"><div class="res"><img src="${IMG(f.ch,Math.max(l,1))}" alt=""><b>${esc(f.name)}さん</b><span>${f.reg?`推し ${mem(f.oshi).name}・${l?'Lv.'+l+' '+RNAME[l-1]:'初めて'}・${f.visits}回`:'まだLINE登録がありません'}</span>
-    ${f.ban?`<p class="banline">出禁のお客です（入場できません）<br>理由：${esc(f.ban.reason)}</p>`:!f.reg?'<p class="small">お客に会員証を作ってもらってください</p>':d?'<p class="small">今日はもう記録済みです</p>':`<button class="btn pri" data-p="${f.id}" style="width:100%">＋1 来場を記録</button>`}
+    ${f.ban?`<p class="banline">出禁のお客様です（入場できません）<br>理由：${esc(f.ban.reason)}</p>`:!f.reg?'<p class="small">お客様に会員証を作ってもらってください</p>':d?'<p class="small">今日はもう記録済みです</p>':`<button class="btn pri" data-p="${f.id}" style="width:100%">＋1 来場を記録</button>`}
     <button class="btn" id="scanClose" style="width:100%">閉じる</button></div></div>`}
   $('sOver').innerHTML=ov;
   $('sToast').innerHTML=toastS?`<div class="toast" role="status">${esc(toastS)}</div>`:'';
@@ -798,7 +798,7 @@ function renderMem(){
     body=`<button class="back" id="memBack">← 一覧へ戻る</button>
     <div class="dtop" style="background:${RCOL[l-1]}">${f.photo?`<img class="face" src="${f.photo}" alt="${esc(f.name)}さんの顔写真">`:''}<img src="${IMG(f.ch,l)}" alt=""><div><span class="badge" style="background:rgba(255,255,255,.25)">Lv.${l} ${RNAME[l-1]}</span><h3>${esc(f.name)}</h3></div></div>
     <div class="stats"><div class="stat"><span>推してから</span><b>${f.ov}回</b></div><div class="stat"><span>出会って</span><b>${daysOTxt(f)}</b></div><div class="stat"><span>通算</span><b>${f.visits}回</b></div><div class="stat"><span>前回</span><b>${md(f.prev&&f.last===S.today?f.prev.last:f.last)}</b></div></div>
-    ${f.photo?'':'<p class="small2">顔写真は未登録です（任意）</p>'}<p class="sec"><span class="mtag info">情報</span>お客の情報メモ（好きなもの・誕生日など）</p>
+    ${f.photo?'':'<p class="small2">顔写真は未登録です（任意）</p>'}<p class="sec"><span class="mtag info">情報</span>お客様の情報メモ（好きなもの・誕生日など）</p>
     <form class="memo info" data-f="${f.id}" data-kind="info"><input name="t" aria-label="${esc(f.name)}さんの情報メモ" placeholder="例：誕生日12/28・甘いもの好き"><button>保存</button></form>
     <ul class="hist infol" style="margin-top:8px">${(f.info[m.id]||[]).slice().reverse().map(x=>`<li><span>${esc(x.t)}</span><b>${md(x.d)}</b></li>`).join('')||'<li><span>まだありません</span></li>'}</ul>
     <p class="sec"><span class="mtag talk">メモ</span>今日話したこと（${esc(m.name)}と運営だけが見られます）</p>
@@ -822,7 +822,7 @@ function memoConfHtml(){const c=memoConf,f=fan(c.fid),hits=ngHits(c.text),info=c
   return `<div class="scanov" role="dialog" aria-modal="true" aria-label="メモの保存の確認"><div class="res mconf ${c.kind}"><b style="font-size:16px">この内容で保存しますか？</b>
   <span class="mtag ${c.kind}">${info?'情報メモ':'今日話したこと'}</span><span class="small2">${esc(f.name)}さん</span>
   <p class="mcbody">${esc(c.text)}</p>${hits.length?`<p class="mcwarn">連絡先やNGワードらしき文字が入っています（${hits.map(esc).join('・')}）。保存すると運営に通知されます。</p>`:''}
-  <p class="small2">保存したメモは運営も確認します。お客には見えません。</p>
+  <p class="small2">保存したメモは運営も確認します。お客様には見えません。</p>
   <div style="display:flex;gap:8px;width:100%"><button class="btn" id="mcNo" style="flex:1">戻って直す</button><button class="btn pri" id="mcOk" style="flex:1">保存する</button></div></div></div>`}
 const ymOf=d=>d.slice(0,7);
 function months6(){const t=parse(S.today),a=[];for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);a.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`)}return a}
@@ -871,7 +871,7 @@ function renderAudit(){
     <ul class="rl"><li><b>その日の来場記録：</b>${rec?'あり':'なし'}</li>${logs.slice().reverse().map(a=>`<li>${a.time}　${esc(a.actor)}　${esc(a.act)}：${esc(a.detail)}${a.res==='ng'?' <span class="rb ng">記録されず</span>':''}</li>`).join('')||'<li>この日の操作の記録はありません</li>'}</ul>
     <div class="clb"><button class="btn pri" data-fixrep="${r.id}" ${rec?'disabled':''}>回数を足す</button><button class="btn" data-norep="${r.id}">記録が見つからない</button></div></div>`}).join('')||'<p class="hint">いま確認待ちの申告はありません。</p>';
   const regs=S.fans.filter(f=>f.reg);
-  if(!$('fixWho')){$('fixForm').innerHTML=`<label>お客<select id="fixWho"></select></label><label>来た日<input type="date" id="fixDate"></label><label class="wide">理由<select id="fixWhy">${FIXR.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="wide">メモ（運営だけが見られます）<input id="fixMemo" placeholder="例：通信が切れて反映されなかった"></label><button class="btn pri wide" id="fixGo">回数を1回足す</button>`}
+  if(!$('fixWho')){$('fixForm').innerHTML=`<label>お客様<select id="fixWho"></select></label><label>来た日<input type="date" id="fixDate"></label><label class="wide">理由<select id="fixWhy">${FIXR.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="wide">メモ（運営だけが見られます）<input id="fixMemo" placeholder="例：通信が切れて反映されなかった"></label><button class="btn pri wide" id="fixGo">回数を1回足す</button>`}
   const cw=$('fixWho').value;$('fixWho').innerHTML=regs.map(f=>`<option value="${f.id}" ${String(f.id)===cw?'selected':''}>${esc(f.name)}（${vstr(f)}）</option>`).join('');$('fixDate').max=S.today;if(!$('fixDate').value)$('fixDate').value=S.today;
   $('fixMsg').textContent=repMsg;
   $('logFan').innerHTML=`<option value="">全員</option>`+S.fans.map(f=>`<option value="${f.id}" ${String(f.id)===logFan?'selected':''}>${esc(f.name)}</option>`).join('');$('logType').value=logType;
@@ -891,7 +891,7 @@ function compensate(fid,date,reason,memo,repId){
   repMsg=`${f.name}さんに${md(date)}分を足しました（${bs} → ${vstr(f)}）。LINEでお知らせしました。`;render();
 }
 function audCsv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;
-  return '\ufeff'+['日付,時刻,担当,操作,お客,内容,結果'].concat(audRows().map(a=>[a.date,a.time,a.actor,a.act,a.name,a.detail,RES[a.res]].map(q).join(','))).join('\r\n')}
+  return '\ufeff'+['日付,時刻,担当,操作,お客様,内容,結果'].concat(audRows().map(a=>[a.date,a.time,a.actor,a.act,a.name,a.detail,RES[a.res]].map(q).join(','))).join('\r\n')}
 async function saveTextDemo(name,data,msgEl,okMsg){
   try{if(!dlP&&window.claude&&window.claude.use)dlP=window.claude.use('downloads');const dl=dlP?await dlP:null;if(dl){await dl.save({filename:name,data});toast(okMsg);renderStaff();return}}catch(e){}
   try{await navigator.clipboard.writeText(data);$(msgEl).textContent='保存できなかったので、CSVをコピーしました。表計算ソフトに貼り付けてください。'}catch(e){$(msgEl).textContent='保存できませんでした。もう一度お試しください。'}
@@ -913,18 +913,18 @@ function renderAdmin(){
 }
 function renderBan(){
   const ok=S.fans.filter(f=>f.reg&&!f.ban),ng=S.fans.filter(f=>f.ban);
-  $('banForm').innerHTML=`<label>お客<select id="banWho">${ok.map(f=>`<option value="${f.id}" ${String(f.id)===String(banPre)?'selected':''}>${esc(f.name)}（推し ${esc(mem(f.oshi).name)}）</option>`).join('')}</select></label>
+  $('banForm').innerHTML=`<label>お客様<select id="banWho">${ok.map(f=>`<option value="${f.id}" ${String(f.id)===String(banPre)?'selected':''}>${esc(f.name)}（推し ${esc(mem(f.oshi).name)}）</option>`).join('')}</select></label>
   <label>理由<select id="banWhy">${BANR.map(r=>`<option>${r}</option>`).join('')}</select></label>
   <label class="wide">メモ（運営だけが見られます）<input id="banMemo" placeholder="例：12/10 特典会で連絡先を渡そうとした"></label>
   <button class="btn danger" id="banGo" ${ok.length?'':'disabled'}>出禁にする</button>`;
-  $('banList').innerHTML=ng.map(f=>`<li><span><b>${esc(f.name)}</b>（${md(f.ban.date)}）${esc(f.ban.reason)}${f.ban.memo?`<br><small>${esc(f.ban.memo)}</small>`:''}</span><button class="btn" data-unban="${f.id}">解除</button></li>`).join('')||'<li><span>出禁のお客はいません</span></li>';
+  $('banList').innerHTML=ng.map(f=>`<li><span><b>${esc(f.name)}</b>（${md(f.ban.date)}）${esc(f.ban.reason)}${f.ban.memo?`<br><small>${esc(f.ban.memo)}</small>`:''}</span><button class="btn" data-unban="${f.id}">解除</button></li>`).join('')||'<li><span>出禁のお客様はいません</span></li>';
 }
 function renderNg(){
   $('ngCount').textContent=S.alerts.length?`${S.alerts.length}件`:'0件';
   $('alerts').innerHTML=S.alerts.map(a=>`<div class="al"><div class="alh"><b>${esc(a.who)}</b><span>${md(a.date)} ${a.time}・${esc(a.where)}</span></div>
   <div class="snap" role="img" aria-label="記録画面"><div class="snh" style="background:${a.color};color:${ink(a.color)}">${esc(a.screen)}</div><div class="snb">${hl(a.text,a.words)}</div><div class="snf">記録画面（自動作成）・${md(a.date)} ${a.time}</div></div>
   <div class="alw">検知：${a.words.map(w=>`<span>${esc(w)}</span>`).join('')}</div>
-  <div class="clb"><button class="btn" data-al="${a.id}">確認済みにする</button>${a.fid&&!fan(a.fid).ban?`<button class="btn danger" data-banq="${a.fid}">このお客を出禁にする</button>`:''}</div></div>`).join('')||'<p class="hint">まだ検知はありません。</p>';
+  <div class="clb"><button class="btn" data-al="${a.id}">確認済みにする</button>${a.fid&&!fan(a.fid).ban?`<button class="btn danger" data-banq="${a.fid}">このお客様を出禁にする</button>`:''}</div></div>`).join('')||'<p class="hint">まだ検知はありません。</p>';
 }
 function renderClaims(){
   const L=S.fans.filter(pending);
@@ -1178,9 +1178,9 @@ document.addEventListener('click', async (e) => {
     else if (b.id === 'mcNo' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const fm = document.querySelector(`#pM form.memo[data-kind="${c.kind}"]`); if (fm) { fm.t.value = c.text; fm.t.focus(); } }
     else if (b.dataset.kcs) kcSave(fan(view.fan), b.dataset.kcs);
     else if (b.id === 'fixGo') { await act('compensate', { fanId: +$('fixWho').value, date: $('fixDate').value, reason: $('fixWhy').value, memo: $('fixMemo').value.trim() }); $('fixMemo').value = ''; }
-    else if (b.dataset.fixrep) { const r = S.reports.find((x) => x.id === +b.dataset.fixrep); const why = S.audit.some((a) => a.fan === r.fan && a.date === r.date && a.res === 'ng') ? '端末・通信の不具合' : 'スタッフの押し忘れ'; await act('compensate', { fanId: r.fan, date: r.date, reason: why, memo: 'お客の申告より', repId: r.id }); }
+    else if (b.dataset.fixrep) { const r = S.reports.find((x) => x.id === +b.dataset.fixrep); const why = S.audit.some((a) => a.fan === r.fan && a.date === r.date && a.res === 'ng') ? '端末・通信の不具合' : 'スタッフの押し忘れ'; await act('compensate', { fanId: r.fan, date: r.date, reason: why, memo: 'お客様の申告より', repId: r.id }); }
     else if (b.dataset.norep) await act('report_no', { repId: +b.dataset.norep });
-    else if (b.id === 'banGo') { if (confirm('このお客を出禁にしますか？')) await act('ban', { fanId: +$('banWho').value, reason: $('banWhy').value, memo: $('banMemo').value.trim() }); }
+    else if (b.id === 'banGo') { if (confirm('このお客様を出禁にしますか？')) await act('ban', { fanId: +$('banWho').value, reason: $('banWhy').value, memo: $('banMemo').value.trim() }); }
     else if (b.dataset.banq) { banPre = b.dataset.banq; renderBan(); $('banPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('banWhy').value = BANR[1]; }
     else if (b.dataset.unban) await act('unban', { fanId: +b.dataset.unban });
     else if (b.dataset.al) await act('alert_done', { id: +b.dataset.al });
