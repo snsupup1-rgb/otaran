@@ -308,6 +308,9 @@ td.warn{color:#B0124F;font-weight:900}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}.chk>span{white-space:nowrap}.chk .cki{width:56px;height:32px;border:1.5px solid #CFC6D3;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:#fff;color:#2A1F2D;padding:0 2px}.chk b{min-width:2.6em;text-align:center}
 .stp{width:32px;height:32px;border-radius:8px;border:1.5px solid #CFC6D3;background:#fff;font-weight:700;padding:0}
 @media(max-width:860px){.kpi2s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ckseg{display:inline-flex;border:1.5px solid #CFC6D3;border-radius:10px;overflow:hidden}.ckseg button{min-height:42px;padding:0 16px;border:0;border-left:1.5px solid #CFC6D3;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#5E5162;cursor:pointer}.ckseg button:first-child{border-left:0}.ckseg button[aria-pressed="true"]{background:#2A1F2D;color:#fff}
+.ckwrap{max-height:440px;overflow:auto;margin-top:12px;border:1px solid #EEE8F0;border-radius:12px}.ckwrap table{width:100%}.ckwrap th.n{text-align:right}.ckwrap thead th{position:sticky;top:0;background:#F7F5F8;z-index:1}
+.ckbar{display:block;height:10px;border-radius:5px;background:#E8487D;min-width:2px}.ckbarw{width:28%}.cksun{color:#C0304F}.cksat{color:#2F5FA8}
 </style>
 <style>
 .cmp h2{font-size:clamp(24px,3vw,34px);font-weight:900;margin-bottom:16px}
@@ -387,6 +390,12 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
       <h3 style="font-size:16px;margin-top:14px">30日以上来ていない人（声かけ候補）</h3><ul class="log" id="anaDorm" style="max-height:150px"></ul></div>
     </div>
     <div class="prices"><label>チケット代（1回）<input id="pTicket" type="number" min="0" inputmode="numeric"></label><label>チェキ単価（1枚）<input id="pCheki" type="number" min="0" inputmode="numeric"></label><p class="hint" style="margin:0">スタッフ画面で「＋1」のあとにチェキの枚数を入れると、売上に入ります。</p></div>
+  </div>
+  <div class="panel" id="ckPanel" style="margin-bottom:20px">
+    <div class="anah"><h3>チェキの分析</h3><div class="anac"><div class="ckseg" role="group" aria-label="見かた"><button type="button" data-ckv="day" aria-pressed="true">日別</button><button type="button" data-ckv="fan" aria-pressed="false">個人別</button><button type="button" data-ckv="month" aria-pressed="false">月別</button></div><label for="ckMem">推しメンバー</label><select id="ckMem"></select><button class="btn pri" id="ckCsv">CSVで保存</button></div></div>
+    <p class="hint" id="ckMsg" role="status" style="margin:0 0 10px">グループと月は、上の「データ分析」で選んだものを使います。メンバーはお客様の推しで分けます。</p>
+    <div class="kpi2s" id="ckKpi"></div>
+    <div id="ckBody"></div>
   </div>
   <div class="grid2">
     <div class="panel">
@@ -875,7 +884,48 @@ function monthStats(ym){
 function dormant(){return S.fans.filter(f=>f.reg&&!f.ban&&f.last&&(parse(S.today)-parse(f.last))/864e5>=30)}
 const yen=n=>'¥'+n.toLocaleString('ja-JP');
 let anaM='';
+let ckV='day',ckMem='';
+const WDJ='日月火水木金土';
+const ymAdd=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+const ckOk=fid=>{const f=fan(fid);return !!f&&fanInG(fid,anaG)&&(!ckMem||f.oshi===ckMem)};
+const ckVis=ym=>S.vis.filter(x=>(!ym||ymOf(x.date)===ym)&&ckOk(x.fan));
+const r1=n=>Math.round(n*10)/10;
+function ckSum(v){const ck=v.reduce((a,x)=>a+(x.cheki||0),0),who=new Set(v.filter(x=>x.cheki>0).map(x=>x.fan)).size;return {ck,who,vis:v.length,per:who?r1(ck/who):0,pv:v.length?r1(ck/v.length):0,yen:ck*S.price.cheki}}
+function ckDays(ym){const m={};ckVis(ym).forEach(x=>(m[x.date]=m[x.date]||[]).push(x));return Object.keys(m).sort().map(d=>({date:d,...ckSum(m[d])}))}
+function ckFans(ym){const m={};ckVis(ym).forEach(x=>(m[x.fan]=m[x.fan]||[]).push(x));const p=ymAdd(ym,-1),six=months6();
+  return Object.keys(m).map(Number).map(id=>{const s=ckSum(m[id]),prev=ckSum(S.vis.filter(x=>x.fan===id&&ymOf(x.date)===p)).ck,tot=ckSum(S.vis.filter(x=>x.fan===id&&six.includes(ymOf(x.date)))).ck;return {id,f:fan(id),...s,prev,tot}}).sort((a,b)=>b.ck-a.ck||b.vis-a.vis)}
+function ckMonths(){return months6().map(ym=>({ym,...ckSum(ckVis(ym))}))}
+const ckBar=(n,mx)=>`<td class="ckbarw"><span class="ckbar" style="width:${mx?Math.max(1,n/mx*100):0}%"></span></td>`;
+function renderCk(){
+  if(!$('ckBody'))return;
+  const ms=months6();if(!anaM||!ms.includes(anaM))anaM=ms[ms.length-1];
+  const mems=S.members.filter(m=>inG(m.id,anaG));if(ckMem&&!mems.some(m=>m.id===ckMem))ckMem='';
+  $('ckMem').innerHTML='<option value="">全員</option>'+mems.map(m=>`<option value="${m.id}" ${m.id===ckMem?'selected':''}>${esc(m.name)}</option>`).join('');
+  document.querySelectorAll('[data-ckv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ckv===ckV)));
+  const cur=ckSum(ckVis(anaM)),pv=ckSum(ckVis(ymAdd(anaM,-1))),lab=`${+anaM.slice(5)}月`;
+  const df=(a,b,u)=>a===b?`<small>±0${u}（前月比）</small>`:`<small class="${a>b?'up':'down'}">${a>b?'▲':'▼'}${r1(Math.abs(a-b)).toLocaleString('ja-JP')}${u}（前月比）</small>`;
+  $('ckKpi').innerHTML=[[lab+'のチェキ',cur.ck+'枚',df(cur.ck,pv.ck,'枚')],['チェキを撮った人',cur.who+'人',df(cur.who,pv.who,'人')],['1人あたり',cur.per+'枚',df(cur.per,pv.per,'枚')],['1回の来場あたり',cur.pv+'枚',df(cur.pv,pv.pv,'枚')],['チェキ売上',yen(cur.yen),df(cur.yen,pv.yen,'円')]].map(([a,b,c])=>`<div class="kpi2"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
+  let h='';
+  if(ckV==='day'){const d=ckDays(anaM),mx=Math.max(0,...d.map(x=>x.ck)),top=d.slice().sort((a,b)=>b.ck-a.ck)[0];
+    h=`<p class="hint" style="margin:12px 0 0">${lab}の公演日ごとの枚数です（来場の記録がある日だけ）。${top&&top.ck?`いちばん多かった日：${md(top.date)}（${top.ck}枚）`:''}</p><div class="ckwrap"><table><thead><tr><th>日付</th><th class="n">来場</th><th class="n">チェキ</th><th class="n">撮った人</th><th class="n">1人あたり</th><th class="n">売上</th><th></th></tr></thead><tbody>${d.map(x=>{const w=parse(x.date).getDay();return `<tr><td><b>${md(x.date)}</b>（<span class="${w===0?'cksun':w===6?'cksat':''}">${WDJ[w]}</span>）</td><td class="n">${x.vis}人</td><td class="n"><b>${x.ck}枚</b></td><td class="n">${x.who}人</td><td class="n">${x.per}枚</td><td class="n">${yen(x.yen)}</td>${ckBar(x.ck,mx)}</tr>`}).join('')||'<tr><td colspan="7">この月はまだ記録がありません</td></tr>'}</tbody></table></div>`}
+  else if(ckV==='fan'){const d=ckFans(anaM),mx=Math.max(0,...d.map(x=>x.ck));
+    h=`<p class="hint" style="margin:12px 0 0">${lab}に来たお客様を、チェキの多い順に並べています。「6か月」は直近6か月の合計です。</p><div class="ckwrap"><table><thead><tr><th class="n">順位</th><th>会員番号</th><th>名前</th><th>推し</th><th class="n">来場</th><th class="n">チェキ</th><th class="n">1回あたり</th><th class="n">前月</th><th class="n">6か月</th><th class="n">売上</th><th></th></tr></thead><tbody>${d.map((x,i)=>`<tr><td class="n">${x.ck?i+1:'—'}</td><td>No.${String(x.id).padStart(5,'0')}</td><td><b>${esc(x.f.name)}</b></td><td><span class="dot2" style="background:${mem(x.f.oshi).color}"></span>${esc(mem(x.f.oshi).name)}</td><td class="n">${x.vis}回</td><td class="n"><b>${x.ck}枚</b></td><td class="n">${x.pv}枚</td><td class="n">${x.prev}枚</td><td class="n">${x.tot}枚</td><td class="n">${yen(x.yen)}</td>${ckBar(x.ck,mx)}</tr>`).join('')||'<tr><td colspan="11">この月はまだ記録がありません</td></tr>'}</tbody></table></div>`}
+  else{const d=ckMonths(),mx=Math.max(0,...d.map(x=>x.ck));
+    h=`<p class="hint" style="margin:12px 0 0">直近6か月の月ごとの枚数です。</p><div class="ckwrap"><table><thead><tr><th>月</th><th class="n">チェキ</th><th class="n">前月比</th><th class="n">撮った人</th><th class="n">1人あたり</th><th class="n">来場あたり</th><th class="n">売上</th><th></th></tr></thead><tbody>${d.map((x,i)=>{const p=d[i-1],dd=p?x.ck-p.ck:null;return `<tr style="${x.ym===anaM?'background:#FCE4EC':''}"><td><b>${+x.ym.slice(0,4)}年${+x.ym.slice(5)}月</b>${x.ym===ymOf(S.today)?'（途中）':''}</td><td class="n"><b>${x.ck}枚</b></td><td class="n">${dd==null?'—':dd===0?'±0':(dd>0?'▲':'▼')+Math.abs(dd)}</td><td class="n">${x.who}人</td><td class="n">${x.per}枚</td><td class="n">${x.pv}枚</td><td class="n">${yen(x.yen)}</td>${ckBar(x.ck,mx)}</tr>`}).join('')}</tbody></table></div>`}
+  $('ckBody').innerHTML=h;
+}
+function csvCk(){
+  const q=c=>{const t=String(c??'');return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+  const g=anaG?(S.groups.find(x=>x.id===anaG)||{}).name:'すべて',m=ckMem?mem(ckMem).name:'全員';
+  const rows=[[`チェキの分析（${{day:'日別',fan:'個人別',month:'月別'}[ckV]}）`,`グループ：${g}`,`推しメンバー：${m}`,`単価：${S.price.cheki}円`]];
+  if(ckV==='day'){rows.push(['日付','曜日','来場','チェキ枚数','撮った人','1人あたり','チェキ売上']);ckDays(anaM).forEach(x=>rows.push([x.date,WDJ[parse(x.date).getDay()],x.vis,x.ck,x.who,x.per,x.yen]))}
+  else if(ckV==='fan'){rows.push(['月','会員番号','名前','推し','来場','チェキ枚数','1回あたり','前月','6か月合計','チェキ売上']);ckFans(anaM).forEach(x=>rows.push([anaM,'No.'+String(x.id).padStart(5,'0'),x.f.name,mem(x.f.oshi).name,x.vis,x.ck,x.pv,x.prev,x.tot,x.yen]))}
+  else{rows.push(['月','チェキ枚数','撮った人','1人あたり','来場あたり','チェキ売上']);ckMonths().forEach(x=>rows.push([x.ym,x.ck,x.who,x.per,x.pv,x.yen]))}
+  return '\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+const ckName=()=>`チェキ分析_${{day:'日別',fan:'個人別',month:'月別'}[ckV]}_${ckV==='month'?S.today.slice(0,7):anaM}.csv`;
 function renderAna(){
+  renderCk();
   if($('anaGrp'))$('anaGrp').innerHTML=`<option value="">すべて</option>`+S.groups.map(g=>`<option value="${g.id}" ${g.id===anaG?'selected':''}>${esc(g.name)}</option>`).join('');
   const ms=months6();if(!anaM||!ms.includes(anaM))anaM=ms[ms.length-1];
   const all=ms.map(monthStats),cur=all.find(x=>x.ym===anaM),prev=all[all.indexOf(cur)-1];
@@ -1220,6 +1270,8 @@ document.addEventListener('click', async (e) => {
     else if (b.dataset.newoshi) { const m = mem(b.dataset.newoshi); if (confirm(`推しを${m.name}に変えますか？`)) { await act('change_oshi', { to: b.dataset.newoshi }); view.c = 'card'; renderCust(); } }
     else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await act('cheki', { fanId: id, value: Math.max(0, Math.min(999, v.cheki + (+b.dataset.dv))), how: 'btn' }); }
     else if (b.id === 'csvBtn') saveCsv();
+    else if (b.dataset.ckv) { ckV = b.dataset.ckv; renderCk(); }
+    else if (b.id === 'ckCsv') saveText(ckName(), csvCk(), 'ckMsg', 'CSVを保存しました');
     else if (b.id === 'audCsv') saveText(`操作の記録_${S.today}.csv`, audCsv(), 'fixMsg', '操作の記録を保存しました');
     else if (b.id === 'mcOk' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const h = ngHits(c.text); await act('memo', { fanId: c.fid, kind: c.kind, text: c.text }); if (h.length) toast('NGワードらしき文字があったので、運営に通知しました'); }
     else if (b.id === 'mcNo' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const fm = document.querySelector(`#pM form.memo[data-kind="${c.kind}"]`); if (fm) { fm.t.value = c.text; fm.t.focus(); } }
@@ -1271,6 +1323,7 @@ document.addEventListener('change', async (e) => {
     if (t.id === 'annImg' && t.files[0]) { annReadImg(t.files[0], (u) => { annImgData = u; annConfirm = false; renderAnnounce(); }); return; }
     if (t.id === 'anaGrp') { anaG = t.value; renderAna(); return; }
     if (t.id === 'anaMonth') { anaM = t.value; renderAna(); return; }
+    if (t.id === 'ckMem') { ckMem = t.value; renderCk(); return; }
     if (t.id === 'logFan') { logFan = t.value; renderAudit(); return; }
     if (t.id === 'logType') { logType = t.value; renderAudit(); return; }
     if (t.dataset && t.dataset.gn !== undefined) { await act('group_rename', { id: S.groups[+t.dataset.gn].id, name: t.value || '—' }); return; }
