@@ -308,6 +308,7 @@ td.warn{color:#B0124F;font-weight:900}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}.chk>span{white-space:nowrap}.chk .cki{width:56px;height:32px;border:1.5px solid #CFC6D3;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:#fff;color:#2A1F2D;padding:0 2px}.chk b{min-width:2.6em;text-align:center}
 .stp{width:32px;height:32px;border-radius:8px;border:1.5px solid #CFC6D3;background:#fff;font-weight:700;padding:0}
 @media(max-width:860px){.kpi2s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rodet{margin:0 0 12px;border:1.5px solid #E6DFE8;border-radius:12px;padding:8px 12px}.rodet summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}.ror{display:grid;grid-template-columns:150px 150px 110px auto;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;font-size:13px}.ror.on{background:#FCE4EC}.ror input{min-height:38px;border:1.5px solid #CFC6D3;border-radius:8px;padding:0 6px;font:inherit;background:#fff}.ror .btn{justify-self:start;min-height:36px;padding:0 10px;font-size:12px}.rost{font-size:12px;color:#8E8193}#resetTime{display:block;min-height:44px;border:1.5px solid #E2D3DD;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff}
 .ckseg{display:inline-flex;border:1.5px solid #CFC6D3;border-radius:10px;overflow:hidden}.ckseg button{min-height:42px;padding:0 16px;border:0;border-left:1.5px solid #CFC6D3;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#5E5162;cursor:pointer}.ckseg button:first-child{border-left:0}.ckseg button[aria-pressed="true"]{background:#2A1F2D;color:#fff}
 .ckwrap{max-height:440px;overflow:auto;margin-top:12px;border:1px solid #EEE8F0;border-radius:12px}.ckwrap table{width:100%}.ckwrap th.n{text-align:right}.ckwrap thead th{position:sticky;top:0;background:#F7F5F8;z-index:1}
 .ckbar{display:block;height:10px;border-radius:5px;background:#E8487D;min-width:2px}.ckbarw{width:28%}.cksun{color:#C0304F}.cksat{color:#2F5FA8}
@@ -507,15 +508,33 @@ function toastAdm(m){const n=$('ngNotice');if(!n)return;n.innerHTML=`<b>${esc(m)
 function annReadImg(file,done){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.85))};im.src=fr.result};fr.readAsDataURL(file)}
 const TIER=l=>l?Math.ceil(l/2):0;
 const ART=(f,l)=>{const m=mem(f.oshi);return S.cardArt==='photo'&&m.photo?m.photo:IMG(f.ch,l)};
-const PSTART=()=>{const rd=+S.resetDay||0;if(!rd)return '2000-01-01';let[y,m,d]=S.today.split('-').map(Number);if(d<rd){m--;if(m<1){m=12;y--}}const P=n=>String(n).padStart(2,'0');return `${y}-${P(m)}-${P(rd)}`};
-const RESETTXT=()=>{const rd=+S.resetDay||0;if(!rd)return '通算の枚数で上がります';const[y,m]=PSTART().split('-').map(Number);const nm=m===12?1:m+1;return `毎月${rd}日にリセット（次は${nm}/${rd}）`};
+const NOWJ=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,16);
+const HM=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v):'05:00';
+const P2=n=>String(n).padStart(2,'0');
+const YMS=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+n,1);return `${d.getFullYear()}-${P2(d.getMonth()+1)}`};
+const SWDEF=ym=>`${ym}-${P2(Math.max(1,+S.resetDay||1))}T${HM(S.resetTime)}`;
+const SWAT=ym=>{const o=(S.resetOver||{})[ym];return o&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o)?o:SWDEF(ym)};
+const PSTART=()=>{if(!(+S.resetDay))return '2000-01-01T00:00';const n=NOWJ(),ym=n.slice(0,7);let b='2000-01-01T00:00';for(let i=-2;i<=1;i++){const a=SWAT(YMS(ym,i));if(a<=n&&a>b)b=a}return b};
+const NEXTSW=()=>{if(!(+S.resetDay))return null;const n=NOWJ(),ym=n.slice(0,7);let b=null;for(let i=-1;i<=3;i++){const a=SWAT(YMS(ym,i));if(a>n&&(!b||a<b))b=a}return b};
+const SWTXT=a=>{const d=new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10));return `${+a.slice(5,7)}/${+a.slice(8,10)}（${'日月火水木金土'[d.getDay()]}）${+a.slice(11,13)}:${a.slice(14,16)}`};
+const RESETTXT=()=>{const rd=+S.resetDay||0;if(!rd)return '通算の枚数で上がります';const nx=NEXTSW();return `毎月${rd}日 ${+HM(S.resetTime).slice(0,2)}:${HM(S.resetTime).slice(3)}に切り替え（次は${nx?SWTXT(nx):'—'}）`};
+function roRows(){const ym0=NOWJ().slice(0,7);return Array.from({length:12},(_,i)=>{const ym=YMS(ym0,i),v=SWAT(ym),on=!!(S.resetOver||{})[ym];
+  return `<div class="ror${on?' on':''}"><b>${+ym.slice(0,4)}年${+ym.slice(5)}月のスタート</b><input type="date" data-rod="${ym}" min="${YMS(ym,-1)}-15" max="${ym}-28" value="${v.slice(0,10)}" aria-label="${+ym.slice(5)}月のスタートの日"><input type="time" step="1800" data-rot="${ym}" value="${v.slice(11)}" aria-label="${+ym.slice(5)}月のスタートの時刻">${on?`<button type="button" class="btn" data-ror="${ym}">標準に戻す</button>`:'<span class="rost">標準</span>'}</div>`}).join('')}
+function roFromInput(t){
+  if(t.id==='resetTime'){S.resetTime=HM(t.value);return true}
+  const ym=t.dataset&&(t.dataset.rod||t.dataset.rot);if(!ym)return false;
+  const d=document.querySelector(`[data-rod="${ym}"]`).value,tm=HM(document.querySelector(`[data-rot="${ym}"]`).value);
+  S.resetOver=S.resetOver||{};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||`${d}T${tm}`===SWDEF(ym))delete S.resetOver[ym];else S.resetOver[ym]=`${d}T${tm}`;
+  return true;
+}
 const SEED={
   group:'STELLA NOIR',
   price:{ticket:500,cheki:1000},
   oshiDays:7,
   groups:[{id:'g1',name:'STELLA NOIR'},{id:'g2',name:'LUNA CROWN'}],
   members:[{id:'ren',name:'レン',color:'#7B61C9',g:'g1'},{id:'haru',name:'ハル',color:'#2E7DBF',g:'g1'},{id:'sora',name:'ソラ',color:'#D63A72',g:'g1'},{id:'yu',name:'ユウ',color:'#E8A33D',g:'g2'},{id:'kai',name:'カイ',color:'#2BA58F',g:'g2'}],
-  th:[1,2,3,4,5,6,8,10,12,15],resetDay:1,levelBy:'cheki',cardArt:'char',
+  th:[1,2,3,4,5,6,8,10,12,15],resetDay:1,resetTime:'05:00',resetOver:{},levelBy:'cheki',cardArt:'char',
   perk:['スタンダード会員証','シャイン会員証','スター会員証','リボン会員証','レース会員証','ローズ会員証','クリスタル会員証','エンジェル会員証','ロイヤル会員証','レジェンド会員証'],
   ng:['LINE','ライン','インスタ','DM','連絡先','電話','番号','会おう','会いたい','外で会','二人で','個人的','裏垢','ID'],
   fans:[
@@ -969,7 +988,7 @@ function compensate(fid,date,reason,memo,repId,ck){
   const f=fan(fid);if(!f||!date){return}
   ck=Math.max(0,Math.min(50,parseInt(ck)||0));
   if(date>S.today){repMsg='未来の日付は選べません';renderAudit();return}
-  const before=lvl(LVV(f)),bs=vstr(f),inP=date>=PSTART(),ex=S.vis.find(v=>v.fan===fid&&v.date===date);
+  const before=lvl(LVV(f)),bs=vstr(f),inP=(date+'T12:00')>=PSTART(),ex=S.vis.find(v=>v.fan===fid&&v.date===date);
   if(ex){
     if(!ck){repMsg=`${f.name}さんの${md(date)}の来場は記録されています。足りないチェキの枚数を入れてください`;renderAudit();return}
     ex.cheki=(ex.cheki||0)+ck;if(inP)f.mc=(f.mc||0)+ck;
@@ -1040,7 +1059,7 @@ function renderMembers(){
 function renderSettings(){
   renderMembers();$('pTicket').value=S.price.ticket;$('pCheki').value=S.price.cheki;
   $('ngWords').value=S.ng.join('、');
-  $('thSet').innerHTML=`<p class="sec2">レベルはチェキの枚数で上がります</p><label class="sec2" for="resetDay" style="margin-top:10px">レベルのリセット日</label><select id="resetDay">${[0,...Array.from({length:28},(_,i)=>i+1)].map(d=>`<option value="${d}" ${+S.resetDay===d?'selected':''}>${d?'毎月'+d+'日':'リセットしない'}</option>`).join('')}</select><p class="hint" style="margin:4px 0 10px">リセット日から数えたチェキの枚数でレベルが決まります。通算の記録は消えません。</p>`+S.th.map((t,i)=>`<div class="thr"><label>Lv.${i+1} の称号<input data-rn="${i}" maxlength="12" value="${esc(RNAME[i])}"></label><label>${S.levelBy==='cheki'?'チェキ枚数':'来た回数'}<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
+  $('thSet').innerHTML=`<p class="sec2">レベルはチェキの枚数で上がります</p><label class="sec2" for="resetDay" style="margin-top:10px">毎月の切り替え日</label><select id="resetDay">${[0,...Array.from({length:28},(_,i)=>i+1)].map(d=>`<option value="${d}" ${+S.resetDay===d?'selected':''}>${d?'毎月'+d+'日':'リセットしない'}</option>`).join('')}</select><label class="sec2" for="resetTime" style="margin-top:10px">切り替えの時刻</label><input type="time" id="resetTime" step="1800" value="${HM(S.resetTime)}" ${+S.resetDay?'':'disabled'}><p class="hint" style="margin:4px 0 10px">切り替えの日時から数えたチェキの枚数でレベルが決まります。通算の記録は消えません。夜中まで営業する月は、時刻を遅くするとその夜の分も前の月に入ります。</p>${+S.resetDay?`<details class="rodet" ${Object.keys(S.resetOver||{}).length?'open':''}><summary>月ごとに日時を変える（年末年始など）</summary><p class="hint" style="margin:6px 0">その日時から、その月の分として0枚から数え直します。変えた月は色がつきます。</p>${roRows()}</details>`:''}`+S.th.map((t,i)=>`<div class="thr"><label>Lv.${i+1} の称号<input data-rn="${i}" maxlength="12" value="${esc(RNAME[i])}"></label><label>${S.levelBy==='cheki'?'チェキ枚数':'来た回数'}<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
 }
 function rerenderAllDemo(){const a=document.activeElement;renderCust();renderStaff();renderMem();renderAdmin();renderNg();$('asMem').innerHTML=memOpts();$('asFan').innerHTML=S.fans.map(f=>`<option value="${f.id}" ${f.id===view.fan?'selected':''}>${esc(f.name)}（${f.reg?'推し '+esc(mem(f.oshi).name):'未登録'}）</option>`).join('');renderMembersCounts()}
 function renderMembersCounts(){document.querySelectorAll('.mrow').forEach(r=>{const i=+r.querySelector('[data-mc]').dataset.mc,m=S.members[i],c=r.querySelector('.cnt');if(m&&c)c.textContent=`${S.fans.filter(f=>f.oshi===m.id).length}人が推し中`})}
@@ -1092,7 +1111,7 @@ async function act(action, args) {
 
 function toS(d) {
   RNAME.splice(0, RNAME.length, ...d.rankNames);
-  const s = { today: d.today, th: d.th, perk: d.perk, resetDay: d.resetDay ?? 1, levelBy: 'cheki', cardArt: d.cardArt || 'char', oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
+  const s = { today: d.today, th: d.th, perk: d.perk, resetDay: d.resetDay ?? 1, resetTime: d.resetTime || '05:00', resetOver: d.resetOver || {}, levelBy: 'cheki', cardArt: d.cardArt || 'char', oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
     groups: d.groups.map((g) => ({ id: g.id, name: g.name })), members: d.members.map((m) => ({ id: m.id, name: m.name, color: m.color, g: m.g, photo: m.photo || '' })),
     announces: (d.announces || []).map((a) => ({ date: a.date, time: a.time, label: a.label, text: a.text || '', img: a.image || '', n: a.n, ok: a.ok })), ng: d.ng || [], fans: [], log: [], vis: [], talk: {}, notes: {}, alerts: d.alerts || [], audit: d.audit || [], reports: d.reports || [], restores: d.restores || [], osh: d.osh || [], mails: [],
     staffName: d.staffName || '', staffList: d.staff || [], memberAdmin: d.memberAdmin || [] };
@@ -1208,7 +1227,7 @@ function saveSettings() {
   clearTimeout(setT);
   setT = setTimeout(() => {
     const th = [...document.querySelectorAll('[data-th]')].map((x) => +x.value), perk = [...document.querySelectorAll('[data-perk]')].map((x) => x.value);
-    act('settings', { th, perk, rankNames: [...document.querySelectorAll('[data-rn]')].map((x) => x.value.trim() || '—'), resetDay: +($('resetDay') ? $('resetDay').value : S.resetDay), levelBy: $('levelBy') ? $('levelBy').value : S.levelBy, cardArt: $('cardArt') ? $('cardArt').value : S.cardArt, ng: $('ngWords').value.split(/[、,\n]/).map((x) => x.trim()).filter(Boolean), price: { ticket: +$('pTicket').value, cheki: +$('pCheki').value }, oshiDays: +($('oshiDays') ? $('oshiDays').value : S.oshiDays) }).catch(() => {});
+    act('settings', { th, perk, rankNames: [...document.querySelectorAll('[data-rn]')].map((x) => x.value.trim() || '—'), resetDay: +($('resetDay') ? $('resetDay').value : S.resetDay), resetTime: S.resetTime, resetOver: S.resetOver, levelBy: $('levelBy') ? $('levelBy').value : S.levelBy, cardArt: $('cardArt') ? $('cardArt').value : S.cardArt, ng: $('ngWords').value.split(/[、,\n]/).map((x) => x.trim()).filter(Boolean), price: { ticket: +$('pTicket').value, cheki: +$('pCheki').value }, oshiDays: +($('oshiDays') ? $('oshiDays').value : S.oshiDays) }).catch(() => {});
   }, 800);
 }
 
@@ -1271,6 +1290,7 @@ document.addEventListener('click', async (e) => {
     else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await act('cheki', { fanId: id, value: Math.max(0, Math.min(999, v.cheki + (+b.dataset.dv))), how: 'btn' }); }
     else if (b.id === 'csvBtn') saveCsv();
     else if (b.dataset.ckv) { ckV = b.dataset.ckv; renderCk(); }
+    else if (b.dataset.ror) { delete (S.resetOver || {})[b.dataset.ror]; saveSettings(); renderSettings(); renderCust(); toast('標準の日時に戻しました'); }
     else if (b.id === 'ckCsv') saveText(ckName(), csvCk(), 'ckMsg', 'CSVを保存しました');
     else if (b.id === 'audCsv') saveText(`操作の記録_${S.today}.csv`, audCsv(), 'fixMsg', '操作の記録を保存しました');
     else if (b.id === 'mcOk' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const h = ngHits(c.text); await act('memo', { fanId: c.fid, kind: c.kind, text: c.text }); if (h.length) toast('NGワードらしき文字があったので、運営に通知しました'); }
@@ -1329,7 +1349,8 @@ document.addEventListener('change', async (e) => {
     if (t.dataset && t.dataset.gn !== undefined) { await act('group_rename', { id: S.groups[+t.dataset.gn].id, name: t.value || '—' }); return; }
     if (t.dataset && t.dataset.mn !== undefined) { await act('member_update', { id: S.members[+t.dataset.mn].id, name: t.value || '—' }); return; }
     if (t.dataset && t.dataset.mc !== undefined) { await act('member_update', { id: S.members[+t.dataset.mc].id, color: t.value }); return; }
-    if ((t.dataset && (t.dataset.th !== undefined || t.dataset.perk !== undefined || t.dataset.rn !== undefined)) || ['ngWords', 'pTicket', 'pCheki', 'oshiDays', 'resetDay', 'cardArt', 'levelBy'].includes(t.id)) { if (t.id === 'levelBy') { S.levelBy = t.value; renderSettings(); } if (t.id === 'resetDay') S.resetDay = +t.value; if (t.id === 'cardArt') S.cardArt = t.value; saveSettings(); return; }
+    if (roFromInput(t)) { saveSettings(); renderSettings(); renderCust(); toast('切り替えの日時を保存しました'); return; }
+    if ((t.dataset && (t.dataset.th !== undefined || t.dataset.perk !== undefined || t.dataset.rn !== undefined)) || ['ngWords', 'pTicket', 'pCheki', 'oshiDays', 'resetDay', 'cardArt', 'levelBy'].includes(t.id)) { if (t.id === 'levelBy') { S.levelBy = t.value; renderSettings(); } if (t.id === 'resetDay') { S.resetDay = +t.value; renderSettings(); } if (t.id === 'cardArt') S.cardArt = t.value; saveSettings(); return; }
     if (t.dataset && t.dataset.aph !== undefined && t.files[0]) { const m = S.members[+t.dataset.aph]; const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = async () => { const c = document.createElement('canvas'), k = Math.min(1, 480 / im.height); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const photo = c.toDataURL('image/jpeg', 0.82); await act('member_update', { id: m.id, photo }); toast(`${m.name}のアー写を登録しました`); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
     if (t.id === 'ra') $('regBtn').disabled = !t.checked;
     if (t.id === 'rf' && t.files[0]) { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), z = 240, k = Math.min(im.width, im.height); c.width = c.height = z; c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, z, z); regPhoto = c.toDataURL('image/jpeg', 0.85); $('rfPrev').innerHTML = `<img src="${regPhoto}" alt="選んだ顔写真">`; }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); }
