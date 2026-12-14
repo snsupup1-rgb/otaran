@@ -377,7 +377,7 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
   <div class="kpis" id="kpis"></div>
   <div class="panel" id="anaPanel" style="margin-bottom:20px">
     <div class="anah"><h3>データ分析（月ごと）</h3><div class="anac"><label for="anaGrp">グループ</label><select id="anaGrp"></select><label for="anaMonth">表示する月</label><select id="anaMonth"></select><button class="btn pri" id="csvBtn">月次データをCSVで保存</button></div></div>
-    <p class="hint" id="anaMsg" role="status" style="margin:0 0 10px">金額は下の単価で計算します。使った金額はランクには使いません。</p>
+    <p class="hint" id="anaMsg" role="status" style="margin:0 0 10px">金額は下の単価で計算します。</p>
     <div class="kpi2s" id="anaKpi"></div>
     <div class="grid2" style="margin-top:16px">
       <div><h3 style="font-size:16px">月ごとの来場と売上（6か月）</h3><div class="mbh"><span></span><span>来場（のべ）</span><span></span><span>売上</span><span></span></div><div id="anaBars"></div>
@@ -406,7 +406,7 @@ body[data-mode=card] #paneC,body[data-mode=staff] #paneS,body[data-mode=member] 
     <div class="panel">
       <h3>ランクの基準と特典</h3>
       <div id="thSet"></div>
-      <p class="hint">回数を変えると、全員のランクがその場で計算し直されます。使った金額は見ません。物の特典は景品表示法の上限に注意。</p>
+      <p class="hint">枚数を変えると、全員のランクがその場で計算し直されます。物の特典は景品表示法の上限に注意。</p>
     </div>
     <div class="panel msgs">
       <h3>前から来ているお客様の引き継ぎ申請</h3>
@@ -439,10 +439,10 @@ mark{background:#FFE066;color:#2A1F2D;padding:0 2px;border-radius:3px}
 <section class="band admin" id="ngPanel" style="padding-top:0"><div class="wrap">
   <div class="panel ngp" id="auditPanel">
     <h3>操作の記録と補填（<span id="repCount">0件</span>の申告）</h3>
-    <p class="hint" style="margin:0 0 10px">受付・運営・お客様のすべての操作を、日時・担当・前後の数字つきで残します。記録されなかった操作も残るので、「来たのに回数が増えていない」ときに原因を追って、回数を足せます。</p>
+    <p class="hint" style="margin:0 0 10px">受付・運営・お客様のすべての操作を、日時・担当・前後の数字つきで残します。記録されなかった操作も残るので、「チェキの枚数が増えていない」ときに原因を追って、記録を足せます。</p>
     <div class="grid2" style="gap:16px">
       <div><h4 style="margin:0 0 8px">お客様からの申告</h4><div id="repList"></div></div>
-      <div><h4 style="margin:0 0 8px">回数を足す（補填）</h4><div class="fixf" id="fixForm"></div><p class="hint" id="fixMsg" role="status" style="margin:6px 0 0"></p></div>
+      <div><h4 style="margin:0 0 8px">記録を足す（補填）</h4><div class="fixf" id="fixForm"></div><p class="hint" id="fixMsg" role="status" style="margin:6px 0 0"></p></div>
     </div>
     <div style="margin-top:16px"><div class="audf"><h4 style="margin:0;flex:1">操作の記録</h4><select id="logFan" aria-label="お客様で絞り込む"></select><select id="logType" aria-label="種類で絞り込む"><option value="">すべて</option><option value="ng">記録されなかった操作</option><option value="fix">補填</option></select><button class="btn" id="audCsv">CSVで保存</button></div>
         <div class="audwrap"><table class="aud"><thead><tr><th>日時</th><th>担当</th><th>操作</th><th>お客様</th><th>内容</th><th>結果</th></tr></thead><tbody id="audBody"></tbody></table></div></div>
@@ -499,14 +499,14 @@ function annReadImg(file,done){const fr=new FileReader();fr.onload=()=>{const im
 const TIER=l=>l?Math.ceil(l/2):0;
 const ART=(f,l)=>{const m=mem(f.oshi);return S.cardArt==='photo'&&m.photo?m.photo:IMG(f.ch,l)};
 const PSTART=()=>{const rd=+S.resetDay||0;if(!rd)return '2000-01-01';let[y,m,d]=S.today.split('-').map(Number);if(d<rd){m--;if(m<1){m=12;y--}}const P=n=>String(n).padStart(2,'0');return `${y}-${P(m)}-${P(rd)}`};
-const RESETTXT=()=>{const rd=+S.resetDay||0;if(!rd)return '通算の回数で上がります';const[y,m]=PSTART().split('-').map(Number);const nm=m===12?1:m+1;return `毎月${rd}日にリセット（次は${nm}/${rd}）`};
+const RESETTXT=()=>{const rd=+S.resetDay||0;if(!rd)return '通算の枚数で上がります';const[y,m]=PSTART().split('-').map(Number);const nm=m===12?1:m+1;return `毎月${rd}日にリセット（次は${nm}/${rd}）`};
 const SEED={
   group:'STELLA NOIR',
   price:{ticket:500,cheki:1000},
   oshiDays:7,
   groups:[{id:'g1',name:'STELLA NOIR'},{id:'g2',name:'LUNA CROWN'}],
   members:[{id:'ren',name:'レン',color:'#7B61C9',g:'g1'},{id:'haru',name:'ハル',color:'#2E7DBF',g:'g1'},{id:'sora',name:'ソラ',color:'#D63A72',g:'g1'},{id:'yu',name:'ユウ',color:'#E8A33D',g:'g2'},{id:'kai',name:'カイ',color:'#2BA58F',g:'g2'}],
-  th:[1,2,3,4,5,6,8,10,12,15],resetDay:1,levelBy:'visit',cardArt:'char',
+  th:[1,2,3,4,5,6,8,10,12,15],resetDay:1,levelBy:'cheki',cardArt:'char',
   perk:['スタンダード会員証','シャイン会員証','スター会員証','リボン会員証','レース会員証','ローズ会員証','クリスタル会員証','エンジェル会員証','ロイヤル会員証','レジェンド会員証'],
   ng:['LINE','ライン','インスタ','DM','連絡先','電話','番号','会おう','会いたい','外で会','二人で','個人的','裏垢','ID'],
   fans:[
@@ -579,7 +579,7 @@ function qrDemo(id){let r='',x=id*2654435761>>>0;const n=21,fd=(i,j)=>(i<7&&j<7)
   return `<svg viewBox="-1 -1 23 23" width="96" height="96" role="img" aria-label="会員証のQRコード（見本）"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#2A1F2D">${r}</g></svg>`}
 
 function audit(actor,act,fid,detail,res){const f=fid?fan(fid):null;S.audit.unshift({id:++auditSeq,date:S.today,time:new Date().toTimeString().slice(0,8),actor,act,fan:fid||null,name:f?f.name:'',detail,res:res||'ok'})}
-const vstr=(f)=>`${f.visits}回・${lvl(LVV(f))?'Lv.'+lvl(LVV(f)):'Lv.0'}`;
+const vstr=(f)=>`今月${LVV(f)}枚・${lvl(LVV(f))?'Lv.'+lvl(LVV(f)):'Lv.0'}`;
 function plusOne(id,src){
   const f=fan(id);src=src||'名前で検索';
   if(f.last===S.today||!f.reg||f.ban){audit(staffName,`来場＋1（${src}）`,id,f.ban?'出禁のため記録されませんでした':!f.reg?'LINE未登録のため記録されませんでした':'今日はすでに記録済みのため、記録されませんでした','ng');render();return}
@@ -664,10 +664,10 @@ function rankList(f){
   const l=lvl(LVV(f));
   return `<p class="sec">ランクと特典（${S.levelBy==='cheki'?'今月のチェキの枚数':'今月来た回数'}で上がります）</p><p class="note" style="color:#5E5162;margin-top:0">${RESETTXT()}</p>`+S.th.map((t,i)=>{const st=i<l-1?'got':i===l-1?'now':'lock';
     return `<div class="rk ${st}"><img src="${IMG(f.ch,i+1)}" alt=""><div class="rt"><b>Lv.${i+1} ${RNAME[i]}</b><span>${t}${UNIT()}〜・${esc(S.perk[i])}</span></div><em>${st==='got'?'達成':st==='now'?'いまここ':'あと'+(t-LVV(f))+UNIT()}</em></div>`}).join('')+
-  `<p class="note" style="color:#5E5162">使った金額ではランクは変わりません。</p>`;
+  ``;
 }
 function regForm(f){
-  return `<div class="regw"><button type="button" class="btn restb" data-c="restore">LINEを入れ直した方：前の会員証を戻す</button><h3>はじめての方へ</h3><p>会員証を作ると、来るたびにランクが上がり、キャラが成長します。</p>
+  return `<div class="regw"><button type="button" class="btn restb" data-c="restore">LINEを入れ直した方：前の会員証を戻す</button><h3>はじめての方へ</h3><p>会員証を作ると、チェキを撮るたびにランクが上がり、キャラが成長します。</p>
   <form id="regF"><label class="sec" for="rn">表示名（ニックネーム）</label><input class="search" id="rn" value="${esc(f.name)}" required>
   <p class="sec">自分のキャラを選ぶ（ランクが上がると成長します）</p><div class="chgrid">${CH.map((c,i)=>`<button type="button" class="chb" data-ch="${i+1}" aria-pressed="${regCh===i+1}"><img src="${IMG(i+1,1)}" alt=""><span>${c}</span></button>`).join('')}</div>
   <p class="sec">推しを選ぶ</p>${memChips('data-pick',regPick)}
@@ -908,25 +908,34 @@ function renderAudit(){
     <ul class="rl"><li><b>その日の来場記録：</b>${rec?'あり':'なし'}</li>${logs.slice().reverse().map(a=>`<li>${a.time}　${esc(a.actor)}　${esc(a.act)}：${esc(a.detail)}${a.res==='ng'?' <span class="rb ng">記録されず</span>':''}</li>`).join('')||'<li>この日の操作の記録はありません</li>'}</ul>
     <div class="clb"><button class="btn pri" data-fixrep="${r.id}" ${rec?'disabled':''}>回数を足す</button><button class="btn" data-norep="${r.id}">記録が見つからない</button></div></div>`}).join('')||'<p class="hint">いま確認待ちの申告はありません。</p>';
   const regs=S.fans.filter(f=>f.reg);
-  if(!$('fixWho')){$('fixForm').innerHTML=`<label>お客様<select id="fixWho"></select></label><label>来た日<input type="date" id="fixDate"></label><label class="wide">理由<select id="fixWhy">${FIXR.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="wide">メモ（運営だけが見られます）<input id="fixMemo" placeholder="例：通信が切れて反映されなかった"></label><button class="btn pri wide" id="fixGo">回数を1回足す</button>`}
+  if(!$('fixWho')){$('fixForm').innerHTML=`<label>お客様<select id="fixWho"></select></label><label>来た日<input type="date" id="fixDate"></label><label>チェキの枚数<input type="number" id="fixCk" min="0" max="50" inputmode="numeric" value="1"></label><label class="wide">理由<select id="fixWhy">${FIXR.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="wide">メモ（運営だけが見られます）<input id="fixMemo" placeholder="例：通信が切れて反映されなかった"></label><button class="btn pri wide" id="fixGo">記録を足す</button>`}
   const cw=$('fixWho').value;$('fixWho').innerHTML=regs.map(f=>`<option value="${f.id}" ${String(f.id)===cw?'selected':''}>No.${String(f.id).padStart(5,'0')}　${esc(f.name)}（${vstr(f)}）</option>`).join('');$('fixDate').max=S.today;if(!$('fixDate').value)$('fixDate').value=S.today;
   $('fixMsg').textContent=repMsg;
   $('logFan').innerHTML=`<option value="">全員</option>`+S.fans.map(f=>`<option value="${f.id}" ${String(f.id)===logFan?'selected':''}>${esc(f.name)}</option>`).join('');$('logType').value=logType;
   $('audBody').innerHTML=audRows().map(a=>`<tr class="${a.res}"><td>${md(a.date)} ${a.time}</td><td>${esc(a.actor)}</td><td>${esc(a.act)}</td><td>${esc(a.name||'—')}</td><td>${esc(a.detail)}</td><td><span class="rb ${a.res}">${RES[a.res]}</span></td></tr>`).join('')||'<tr><td colspan="6">記録がありません</td></tr>';
 }
-function compensate(fid,date,reason,memo,repId){
+let fixRep=0;
+function compensate(fid,date,reason,memo,repId,ck){
   const f=fan(fid);if(!f||!date){return}
+  ck=Math.max(0,Math.min(50,parseInt(ck)||0));
   if(date>S.today){repMsg='未来の日付は選べません';renderAudit();return}
-  if(S.vis.some(v=>v.fan===fid&&v.date===date)){repMsg=`${f.name}さんの${md(date)}の来場は、すでに記録されています`;renderAudit();return}
-  const before=lvl(LVV(f)),bs=vstr(f);f.visits++;f.ov++;if(date>=PSTART())f.mv=(f.mv||0)+1;if(!f.last||date>f.last)f.last=date;if(!f.first||date<f.first){f.first=date}if(!f.of||date<f.of)f.of=date;
-  const after=lvl(LVV(f));S.vis.push({id:'f'+Date.now(),fan:fid,date,cheki:0,fix:true});
+  const before=lvl(LVV(f)),bs=vstr(f),inP=date>=PSTART(),ex=S.vis.find(v=>v.fan===fid&&v.date===date);
+  if(ex){
+    if(!ck){repMsg=`${f.name}さんの${md(date)}の来場は記録されています。足りないチェキの枚数を入れてください`;renderAudit();return}
+    ex.cheki=(ex.cheki||0)+ck;if(inP)f.mc=(f.mc||0)+ck;
+  }else{
+    f.visits++;f.ov++;if(inP){f.mv=(f.mv||0)+1;f.mc=(f.mc||0)+ck}if(!f.last||date>f.last)f.last=date;if(!f.first||date<f.first){f.first=date}if(!f.of||date<f.of)f.of=date;
+    S.vis.push({id:'f'+Date.now(),fan:fid,date,cheki:ck,fix:true});
+  }
+  const after=lvl(LVV(f));
   S.log.unshift({id:Date.now(),fan:fid,date,time:'補填',up:after>before?after:0,fix:true});
-  audit('運営','補填（＋1）',fid,`${md(date)}分・理由：${reason}${memo?'・'+memo:''}　${bs} → ${vstr(f)}`,'fix');
-  S.talk[fid].push({type:'text',text:`${md(date)}の来場が記録されていなかったので、回数を足しました（${f.visits}回目）。ご迷惑をおかけしました。`,date:S.today});
+  audit('運営',ex?`補填（チェキ＋${ck}枚）`:`補填（来場＋1・チェキ${ck}枚）`,fid,`${md(date)}分・理由：${reason}${memo?'・'+memo:''}　${bs} → ${vstr(f)}`,'fix');
+  S.talk[fid].push({type:'text',text:ex?`${md(date)}のチェキが${ck}枚少なく記録されていたので、足しました。ご迷惑をおかけしました。`:`${md(date)}の来場が記録されていなかったので、足しました（チェキ${ck}枚）。ご迷惑をおかけしました。`,date:S.today});
   if(after>before)S.talk[fid].push({type:'up',lv:after,date:S.today});
   if(repId){const r=S.reports.find(x=>x.id===repId);if(r)r.status='fixed'}
-  repMsg=`${f.name}さんに${md(date)}分を足しました（${bs} → ${vstr(f)}）。LINEでお知らせしました。`;render();
+  fixRep=0;repMsg=`${f.name}さんに${md(date)}分を足しました（${bs} → ${vstr(f)}）。LINEでお知らせしました。`;render();
 }
+function fixFromRep(r){$('fixWho').value=String(r.fan);$('fixDate').value=r.date;fixRep=r.id;$('fixMemo').value='お客様の申告より';$('fixWhy').value=S.audit.some(a=>a.fan===r.fan&&a.date===r.date&&a.res==='ng')?'端末・通信の不具合':'スタッフの押し忘れ';repMsg='チェキの枚数を入れて「記録を足す」を押してください';$('fixMsg').textContent=repMsg;$('fixCk').focus()}
 function audCsv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;
   return '\ufeff'+['日付,時刻,担当,操作,お客様,内容,結果'].concat(audRows().map(a=>[a.date,a.time,a.actor,a.act,a.name,a.detail,RES[a.res]].map(q).join(','))).join('\r\n')}
 async function saveTextDemo(name,data,msgEl,okMsg){
@@ -981,7 +990,7 @@ function renderMembers(){
 function renderSettings(){
   renderMembers();$('pTicket').value=S.price.ticket;$('pCheki').value=S.price.cheki;
   $('ngWords').value=S.ng.join('、');
-  $('thSet').innerHTML=`<label class="sec2" for="levelBy">レベルの上がり方</label><select id="levelBy"><option value="visit" ${S.levelBy!=='cheki'?'selected':''}>来た回数で上がる</option><option value="cheki" ${S.levelBy==='cheki'?'selected':''}>チェキの枚数で上がる</option></select><label class="sec2" for="resetDay" style="margin-top:10px">レベルのリセット日</label><select id="resetDay">${[0,...Array.from({length:28},(_,i)=>i+1)].map(d=>`<option value="${d}" ${+S.resetDay===d?'selected':''}>${d?'毎月'+d+'日':'リセットしない'}</option>`).join('')}</select><p class="hint" style="margin:4px 0 10px">リセット日から数えた回数（チェキなら枚数）でレベルが決まります。通算の記録は消えません。</p>`+S.th.map((t,i)=>`<div class="thr"><label>Lv.${i+1} の称号<input data-rn="${i}" maxlength="12" value="${esc(RNAME[i])}"></label><label>${S.levelBy==='cheki'?'チェキ枚数':'来た回数'}<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
+  $('thSet').innerHTML=`<p class="sec2">レベルはチェキの枚数で上がります</p><label class="sec2" for="resetDay" style="margin-top:10px">レベルのリセット日</label><select id="resetDay">${[0,...Array.from({length:28},(_,i)=>i+1)].map(d=>`<option value="${d}" ${+S.resetDay===d?'selected':''}>${d?'毎月'+d+'日':'リセットしない'}</option>`).join('')}</select><p class="hint" style="margin:4px 0 10px">リセット日から数えたチェキの枚数でレベルが決まります。通算の記録は消えません。</p>`+S.th.map((t,i)=>`<div class="thr"><label>Lv.${i+1} の称号<input data-rn="${i}" maxlength="12" value="${esc(RNAME[i])}"></label><label>${S.levelBy==='cheki'?'チェキ枚数':'来た回数'}<input type="number" min="1" inputmode="numeric" data-th="${i}" value="${t}"></label><label>特典<input data-perk="${i}" value="${esc(S.perk[i])}"></label></div>`).join('');
 }
 function rerenderAllDemo(){const a=document.activeElement;renderCust();renderStaff();renderMem();renderAdmin();renderNg();$('asMem').innerHTML=memOpts();$('asFan').innerHTML=S.fans.map(f=>`<option value="${f.id}" ${f.id===view.fan?'selected':''}>${esc(f.name)}（${f.reg?'推し '+esc(mem(f.oshi).name):'未登録'}）</option>`).join('');renderMembersCounts()}
 function renderMembersCounts(){document.querySelectorAll('.mrow').forEach(r=>{const i=+r.querySelector('[data-mc]').dataset.mc,m=S.members[i],c=r.querySelector('.cnt');if(m&&c)c.textContent=`${S.fans.filter(f=>f.oshi===m.id).length}人が推し中`})}
@@ -1033,7 +1042,7 @@ async function act(action, args) {
 
 function toS(d) {
   RNAME.splice(0, RNAME.length, ...d.rankNames);
-  const s = { today: d.today, th: d.th, perk: d.perk, resetDay: d.resetDay ?? 1, levelBy: d.levelBy || 'visit', cardArt: d.cardArt || 'char', oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
+  const s = { today: d.today, th: d.th, perk: d.perk, resetDay: d.resetDay ?? 1, levelBy: 'cheki', cardArt: d.cardArt || 'char', oshiDays: d.oshiDays, price: d.price || { ticket: 0, cheki: 0 }, group: d.agency.name,
     groups: d.groups.map((g) => ({ id: g.id, name: g.name })), members: d.members.map((m) => ({ id: m.id, name: m.name, color: m.color, g: m.g, photo: m.photo || '' })),
     announces: (d.announces || []).map((a) => ({ date: a.date, time: a.time, label: a.label, text: a.text || '', img: a.image || '', n: a.n, ok: a.ok })), ng: d.ng || [], fans: [], log: [], vis: [], talk: {}, notes: {}, alerts: d.alerts || [], audit: d.audit || [], reports: d.reports || [], restores: d.restores || [], osh: d.osh || [], mails: [],
     staffName: d.staffName || '', staffList: d.staff || [], memberAdmin: d.memberAdmin || [] };
@@ -1215,8 +1224,8 @@ document.addEventListener('click', async (e) => {
     else if (b.id === 'mcOk' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const h = ngHits(c.text); await act('memo', { fanId: c.fid, kind: c.kind, text: c.text }); if (h.length) toast('NGワードらしき文字があったので、運営に通知しました'); }
     else if (b.id === 'mcNo' && memoConf) { const c = memoConf; memoConf = null; renderMem(); const fm = document.querySelector(`#pM form.memo[data-kind="${c.kind}"]`); if (fm) { fm.t.value = c.text; fm.t.focus(); } }
     else if (b.dataset.kcs) kcSave(fan(view.fan), b.dataset.kcs);
-    else if (b.id === 'fixGo') { await act('compensate', { fanId: +$('fixWho').value, date: $('fixDate').value, reason: $('fixWhy').value, memo: $('fixMemo').value.trim() }); $('fixMemo').value = ''; }
-    else if (b.dataset.fixrep) { const r = S.reports.find((x) => x.id === +b.dataset.fixrep); const why = S.audit.some((a) => a.fan === r.fan && a.date === r.date && a.res === 'ng') ? '端末・通信の不具合' : 'スタッフの押し忘れ'; await act('compensate', { fanId: r.fan, date: r.date, reason: why, memo: 'お客様の申告より', repId: r.id }); }
+    else if (b.id === 'fixGo') { await act('compensate', { fanId: +$('fixWho').value, date: $('fixDate').value, reason: $('fixWhy').value, memo: $('fixMemo').value.trim(), cheki: +$('fixCk').value || 0, repId: fixRep || undefined }); $('fixMemo').value = ''; fixRep = 0; }
+    else if (b.dataset.fixrep) { fixFromRep(S.reports.find((x) => x.id === +b.dataset.fixrep)); }
     else if (b.dataset.norep) await act('report_no', { repId: +b.dataset.norep });
     else if (b.id === 'banGo') { if (confirm('このお客様を出禁にしますか？')) await act('ban', { fanId: +$('banWho').value, reason: $('banWhy').value, memo: $('banMemo').value.trim() }); }
     else if (b.dataset.banq) { banPre = b.dataset.banq; renderBan(); $('banPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('banWhy').value = BANR[1]; }
