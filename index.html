@@ -663,7 +663,7 @@ function card(f){
 function rankList(f){
   const l=lvl(LVV(f));
   return `<p class="sec">ランクと特典（${S.levelBy==='cheki'?'今月のチェキの枚数':'今月来た回数'}で上がります）</p><p class="note" style="color:#5E5162;margin-top:0">${RESETTXT()}</p>`+S.th.map((t,i)=>{const st=i<l-1?'got':i===l-1?'now':'lock';
-    return `<div class="rk ${st}"><img src="${IMG(f.ch,i+1)}" alt=""><div class="rt"><b>Lv.${i+1} ${RNAME[i]}</b><span>${t}回〜・${esc(S.perk[i])}</span></div><em>${st==='got'?'達成':st==='now'?'いまここ':'あと'+(t-LVV(f))+UNIT()}</em></div>`}).join('')+
+    return `<div class="rk ${st}"><img src="${IMG(f.ch,i+1)}" alt=""><div class="rt"><b>Lv.${i+1} ${RNAME[i]}</b><span>${t}${UNIT()}〜・${esc(S.perk[i])}</span></div><em>${st==='got'?'達成':st==='now'?'いまここ':'あと'+(t-LVV(f))+UNIT()}</em></div>`}).join('')+
   `<p class="note" style="color:#5E5162">使った金額ではランクは変わりません。</p>`;
 }
 function regForm(f){
@@ -909,7 +909,7 @@ function renderAudit(){
     <div class="clb"><button class="btn pri" data-fixrep="${r.id}" ${rec?'disabled':''}>回数を足す</button><button class="btn" data-norep="${r.id}">記録が見つからない</button></div></div>`}).join('')||'<p class="hint">いま確認待ちの申告はありません。</p>';
   const regs=S.fans.filter(f=>f.reg);
   if(!$('fixWho')){$('fixForm').innerHTML=`<label>お客様<select id="fixWho"></select></label><label>来た日<input type="date" id="fixDate"></label><label class="wide">理由<select id="fixWhy">${FIXR.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="wide">メモ（運営だけが見られます）<input id="fixMemo" placeholder="例：通信が切れて反映されなかった"></label><button class="btn pri wide" id="fixGo">回数を1回足す</button>`}
-  const cw=$('fixWho').value;$('fixWho').innerHTML=regs.map(f=>`<option value="${f.id}" ${String(f.id)===cw?'selected':''}>${esc(f.name)}（${vstr(f)}）</option>`).join('');$('fixDate').max=S.today;if(!$('fixDate').value)$('fixDate').value=S.today;
+  const cw=$('fixWho').value;$('fixWho').innerHTML=regs.map(f=>`<option value="${f.id}" ${String(f.id)===cw?'selected':''}>No.${String(f.id).padStart(5,'0')}　${esc(f.name)}（${vstr(f)}）</option>`).join('');$('fixDate').max=S.today;if(!$('fixDate').value)$('fixDate').value=S.today;
   $('fixMsg').textContent=repMsg;
   $('logFan').innerHTML=`<option value="">全員</option>`+S.fans.map(f=>`<option value="${f.id}" ${String(f.id)===logFan?'selected':''}>${esc(f.name)}</option>`).join('');$('logType').value=logType;
   $('audBody').innerHTML=audRows().map(a=>`<tr class="${a.res}"><td>${md(a.date)} ${a.time}</td><td>${esc(a.actor)}</td><td>${esc(a.act)}</td><td>${esc(a.name||'—')}</td><td>${esc(a.detail)}</td><td><span class="rb ${a.res}">${RES[a.res]}</span></td></tr>`).join('')||'<tr><td colspan="6">記録がありません</td></tr>';
