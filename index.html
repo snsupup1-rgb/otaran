@@ -1204,13 +1204,17 @@ async function plus(fid, src, sq) {
     toast('電波がないので、スマホに保存しました。電波が戻ったら自動で送ります'); renderStaff();
   }
 }
-async function setCheki(fid, value, how) {
-  try { await act('cheki', { fanId: fid, value, how }); }
+// o = { delta } （＋/−ボタン：今の枚数に足す） か { value, prev } （手入力：見ていた枚数 prev のときだけ書きかえる）
+async function setCheki(fid, o, how) {
+  try { await act('cheki', { fanId: fid, how, ...o }); }
   catch (e) {
-    if (!e.offline) return;
-    const at = Date.now(), q = loadQ().filter((o) => !(o.kind === 'cheki' && o.fanId === fid));
-    q.push({ kind: 'cheki', fanId: fid, value, how, at }); saveQ(q);
-    const v = S.vis.filter((x) => x.fan === fid && x.date === S.today).slice(-1)[0]; if (v) v.cheki = value;
+    if (!e.offline) { load(); return; }
+    const at = Date.now(), q = loadQ(), last = q[q.length - 1];
+    if (o.delta != null && last && last.kind === 'cheki' && last.fanId === fid && last.delta != null) last.delta += o.delta;
+    else q.push({ kind: 'cheki', fanId: fid, how, at, ...o });
+    saveQ(q);
+    const v = S.vis.filter((x) => x.fan === fid && x.date === S.today).slice(-1)[0];
+    if (v) v.cheki = o.delta != null ? Math.max(0, v.cheki + o.delta) : o.value;
     toast('電波がないので、チェキの枚数をスマホに保存しました。電波が戻ったら自動で送ります'); renderStaff();
   }
 }
@@ -1311,7 +1315,7 @@ document.addEventListener('click', async (e) => {
     else if (b.dataset.old) { regPhotoOk = $('rfa').checked; const keep = { n: $('rn').value, a: $('ra').checked }; regOld = b.dataset.old === '1'; renderCust(); $('rn').value = keep.n; $('ra').checked = keep.a; $('regBtn').disabled = !keep.a; }
     else if (b.dataset.pick) { regPick = b.dataset.pick; document.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
     else if (b.dataset.newoshi) { const m = mem(b.dataset.newoshi); if (confirm(`推しを${m.name}に変えますか？`)) { await act('change_oshi', { to: b.dataset.newoshi }); view.c = 'card'; renderCust(); } }
-    else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await setCheki(id, Math.max(0, Math.min(999, v.cheki + (+b.dataset.dv))), 'btn'); }
+    else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await setCheki(id, { delta: +b.dataset.dv }, 'btn'); }
     else if (b.id === 'csvBtn') saveCsv();
     else if (b.dataset.ckv) { ckV = b.dataset.ckv; renderCk(); }
     else if (b.dataset.sn) snOpen(b);
@@ -1370,7 +1374,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', async (e) => {
   const t = e.target;
   try {
-    if (t.dataset && t.dataset.cki !== undefined) { await setCheki(+t.dataset.cki, Math.max(0, Math.min(999, parseInt(t.value) || 0)), 'input'); return; }
+    if (t.dataset && t.dataset.cki !== undefined) { const id = +t.dataset.cki, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; await setCheki(id, { value: Math.max(0, Math.min(999, parseInt(t.value) || 0)), prev: v ? v.cheki : '' }, 'input'); return; }
     if (t.id === 'staffGrp') { view.sg = t.value; renderStaff(); return; }
     if (t.id === 'annTo') { annConfirm = false; renderAnnounce(); return; }
     if (t.id === 'annImg' && t.files[0]) { annReadImg(t.files[0], (u) => { annImgData = u; annConfirm = false; renderAnnounce(); }); return; }
