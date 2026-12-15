@@ -1081,6 +1081,7 @@ function renderDemo(){
   $('asMem').innerHTML=memOpts();
   renderCust();renderStaff();renderMem();renderAdmin();renderClaims();renderNg();renderBan();renderAna();renderAudit();if($('grpSet')&&$('grpSet').children.length)renderMembersCounts();
 }
+let scanQr = null; // 電波がないときに読んだQR（あとでサーバーで確かめる）
 // ===================== 本番用：LINEとサーバーにつなぐ部分 =====================
 const CFG = window.OTARAN_CONFIG;
 let MODE = 'card', ROLES = {}, settingsDone = false, OPS = null, OPS_SEL = 'all', polling = null, LASTUP = 0;
@@ -1099,6 +1100,7 @@ async function api(action, args) {
   return j;
 }
 function apply(j) {
+  window.__offC = false;
   ROLES = j.roles || {};
   const d = j.data;
   if (d.role === 'fan' && MODE !== 'card') { MODE = 'card'; view.c = 'card'; toast('この画面を開く権限がありません'); }
@@ -1115,7 +1117,7 @@ function apply(j) {
   try { localStorage.setItem('otaran_last_' + MODE, JSON.stringify(d)); } catch (e) {}
   render();
 }
-async function load() { try { apply(await api('load')); } catch (e) { if (e.offline && MODE === 'staff') { const c = localStorage.getItem('otaran_last_staff'); if (c) { S = toS(JSON.parse(c)); render(); toast('電波がありません。保存しておいた名簿で受付できます'); return; } } showErr(e.message); } }
+async function load() { try { apply(await api('load')); } catch (e) { if (e.offline && MODE === 'card') { const c = localStorage.getItem('otaran_last_card'); if (c) { if (!S) { S = toS(JSON.parse(c)); render(); } if (!window.__offC) toast('電波がありません。前に開いたときの会員証を出しています（QRはそのまま使えます）'); window.__offC = true; return; } } if (e.offline && MODE === 'staff') { const c = localStorage.getItem('otaran_last_staff'); if (c) { S = toS(JSON.parse(c)); render(); toast('電波がありません。保存しておいた名簿で受付できます'); return; } } showErr(e.message); } }
 async function act(action, args) {
   try { const j = await api(action, args); apply(j); if (j.res && j.res.msg) toast(j.res.msg); return j.res || {}; }
   catch (e) { toast(e.message); throw e; }
@@ -1192,21 +1194,31 @@ function renderStaff() {
   q.forEach((o) => { const b = document.querySelector(`#sList button.plus[data-p="${o.fanId}"]`); if (b) { b.textContent = '送信待ち'; b.disabled = true; b.classList.add('done'); } });
   if ($('qInfo')) $('qInfo').textContent = q.length ? `電波待ち ${q.length}件（電波が戻ると自動で送ります）` : '';
 }
-async function plus(fid, src) {
+async function plus(fid, src, sq) {
   const opId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
-  try { const r = await act('plus', { fanId: fid, src, opId }); return r; }
+  try { const r = await act('plus', sq ? { fanId: fid, src: 'オフラインQR', opId, qr: sq.qr, at: sq.at } : { fanId: fid, src, opId }); return r; }
   catch (e) {
     if (!e.offline) return;
-    const q = loadQ(); q.push({ fanId: fid, src: 'オフライン', opId }); saveQ(q);
-    const f = fan(fid); if (f) { f.last = S.today; f.visits++; if (S.levelBy !== 'cheki') { f.mv = (f.mv || 0) + 1; f.mc = f.mv; } }
+    const q = loadQ(); q.push(sq ? { kind: 'plus', fanId: fid, src: 'オフラインQR', opId, qr: sq.qr, at: sq.at } : { kind: 'plus', fanId: fid, src: 'オフライン', opId, at: Date.now() }); saveQ(q);
+    const f = fan(fid); if (f) { f.last = S.today; f.visits++; if (!S.vis.some((v) => v.fan === fid && v.date === S.today)) S.vis.push({ fan: fid, date: S.today, cheki: 0 }); }
     toast('電波がないので、スマホに保存しました。電波が戻ったら自動で送ります'); renderStaff();
+  }
+}
+async function setCheki(fid, value, how) {
+  try { await act('cheki', { fanId: fid, value, how }); }
+  catch (e) {
+    if (!e.offline) return;
+    const at = Date.now(), q = loadQ().filter((o) => !(o.kind === 'cheki' && o.fanId === fid));
+    q.push({ kind: 'cheki', fanId: fid, value, how, at }); saveQ(q);
+    const v = S.vis.filter((x) => x.fan === fid && x.date === S.today).slice(-1)[0]; if (v) v.cheki = value;
+    toast('電波がないので、チェキの枚数をスマホに保存しました。電波が戻ったら自動で送ります'); renderStaff();
   }
 }
 let flushing = false;
 async function flushQ() {
   if (flushing) return; const q = loadQ(); if (!q.length) return; flushing = true;
   try {
-    while (q.length) { const o = q[0]; try { await api('plus', o); } catch (e) { if (e.offline) break; toast(e.message); } q.shift(); saveQ(q); }
+    while (q.length) { const o = q[0]; try { await api(o.kind === 'cheki' ? 'cheki' : 'plus', o); } catch (e) { if (e.offline) break; if (/開き直して|ログインの期限/.test(e.message)) { toast(`電波待ちが${q.length}件あります。画面を開き直すと送れます`); break; } toast(e.message); } q.shift(); saveQ(q); }
     if (!q.length) { toast('保存しておいた受付をすべて送りました'); load(); }
   } finally { flushing = false; }
 }
@@ -1292,14 +1304,14 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   try {
     if (b.dataset.mode) { MODE = b.dataset.mode; settingsDone = false; view.c = 'card'; scan = null; history.replaceState(null, '', '?v=' + MODE); await load(); }
-    else if (b.dataset.p) { const src = b.closest('.scanov') ? 'QR' : '名前で検索'; scan = null; await plus(+b.dataset.p, src); }
+    else if (b.dataset.p) { const inOv = !!b.closest('.scanov'), src = inOv ? 'QR' : '名前で検索', sq = inOv ? scanQr : null; scan = null; scanQr = null; await plus(+b.dataset.p, src, sq); }
     else if (b.dataset.u) { if (confirm('今日の来場の記録を取り消しますか？')) await act('undo', { fanId: +b.dataset.u }); }
     else if (b.dataset.c) { view.c = b.dataset.c; if (b.dataset.c === 'restore' && !restoreSt) restoreSt = null; renderCust(); window.scrollTo(0, 0); }
     else if (b.dataset.ch) { regCh = +b.dataset.ch; document.querySelectorAll('.chb').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
     else if (b.dataset.old) { regPhotoOk = $('rfa').checked; const keep = { n: $('rn').value, a: $('ra').checked }; regOld = b.dataset.old === '1'; renderCust(); $('rn').value = keep.n; $('ra').checked = keep.a; $('regBtn').disabled = !keep.a; }
     else if (b.dataset.pick) { regPick = b.dataset.pick; document.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
     else if (b.dataset.newoshi) { const m = mem(b.dataset.newoshi); if (confirm(`推しを${m.name}に変えますか？`)) { await act('change_oshi', { to: b.dataset.newoshi }); view.c = 'card'; renderCust(); } }
-    else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await act('cheki', { fanId: id, value: Math.max(0, Math.min(999, v.cheki + (+b.dataset.dv))), how: 'btn' }); }
+    else if (b.dataset.ck) { const id = +b.dataset.ck, v = S.vis.filter((x) => x.fan === id && x.date === S.today).slice(-1)[0]; if (v) await setCheki(id, Math.max(0, Math.min(999, v.cheki + (+b.dataset.dv))), 'btn'); }
     else if (b.id === 'csvBtn') saveCsv();
     else if (b.dataset.ckv) { ckV = b.dataset.ckv; renderCk(); }
     else if (b.dataset.sn) snOpen(b);
@@ -1326,9 +1338,15 @@ document.addEventListener('click', async (e) => {
     else if (b.id === 'scanBtn') {
       if (!(liff.isInClient() && liff.scanCodeV2)) { toast('QRの読み取りはLINEアプリの中で使えます。名前で探してください'); return; }
       const r = await liff.scanCodeV2(); if (!r || !r.value) return;
-      const res = await act('scan', { qr: r.value }); scan = res.fanId; renderStaff();
+      let j; try { j = await api('scan', { qr: r.value }); } catch (e) {
+        if (!e.offline) { toast(e.message); return; }
+        const m = /^OTR1\.(\d+)\.(\d+)\.[0-9a-f]{12}$/.exec(String(r.value).trim()), fid = m ? +m[1] : 0;
+        if (!fid || !fan(fid)) { toast('電波がなく、このQRを確かめられません。名前で探してください'); return; }
+        scan = fid; scanQr = { qr: r.value, at: Date.now() }; toast('電波がないので、QRをスマホに保存して受付します。電波が戻ったら確かめて送ります'); renderStaff(); return;
+      }
+      apply(j); scan = j.res.fanId; scanQr = null; renderStaff();
     }
-    else if (b.id === 'scanClose') { scan = null; renderStaff(); }
+    else if (b.id === 'scanClose') { scan = null; scanQr = null; renderStaff(); }
     else if (b.dataset.addmem) { const n = S.members.filter((m) => m.g === b.dataset.addmem).length + 1; const res = await act('member_add', { groupId: b.dataset.addmem, name: 'メンバー' + n }); renderSettings(); if (res.invite) toast(`メンバーを追加しました。招待コード：${res.invite}`); }
     else if (b.id === 'annImgDel') { annImgData = ''; annConfirm = false; $('annImg').value = ''; renderAnnounce(); }
     else if (b.id === 'annClear') { annImgData = ''; annConfirm = false; $('annText').value = ''; $('annImg').value = ''; renderAnnounce(); }
@@ -1352,7 +1370,7 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', async (e) => {
   const t = e.target;
   try {
-    if (t.dataset && t.dataset.cki !== undefined) { await act('cheki', { fanId: +t.dataset.cki, value: Math.max(0, Math.min(999, parseInt(t.value) || 0)), how: 'input' }); return; }
+    if (t.dataset && t.dataset.cki !== undefined) { await setCheki(+t.dataset.cki, Math.max(0, Math.min(999, parseInt(t.value) || 0)), 'input'); return; }
     if (t.id === 'staffGrp') { view.sg = t.value; renderStaff(); return; }
     if (t.id === 'annTo') { annConfirm = false; renderAnnounce(); return; }
     if (t.id === 'annImg' && t.files[0]) { annReadImg(t.files[0], (u) => { annImgData = u; annConfirm = false; renderAnnounce(); }); return; }
