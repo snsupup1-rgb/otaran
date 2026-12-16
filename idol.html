@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>アイドル発掘応援LINE（仮） デモ</title>
+<title>Myエール デモ</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -118,7 +118,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div class="app">
   <header class="top">
     <button class="back" id="back" aria-label="もどる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1 id="ttl">アイドル発掘応援LINE（仮）</h1>
+    <img src="idol_myyell_icon.png" alt="" style="width:30px;height:30px;flex:none"><h1 id="ttl">Myエール</h1>
     <span class="demo">デモ・架空データ</span>
   </header>
   <main id="view"></main>
@@ -229,7 +229,7 @@ const R={
   ${T.slice(0,2).map(t=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><img src="${t.img}" alt="" style="width:30px;height:30px;border-radius:15px"><span style="flex:1;font-size:13px">「${esc(t.lines[0])}」</span><span class="ok">チェック済</span></div>`).join('')}
   <p class="note" style="margin:8px 0 0">ひとことは事務所がチェックしてからガチャに入ります。</p></div></div>`}
 };
-const titles={home:'アイドル発掘応援LINE（仮）',diary:'日記',gacha:'ガチャ',invite:'紹介',me:'マイ推し',admin:'事務所の画面（デモ）'};
+const titles={home:'Myエール',diary:'日記',gacha:'ガチャ',invite:'紹介',me:'マイ推し',admin:'事務所の画面（デモ）'};
 function render(){const h=(location.hash||'#home').slice(1);const [p,a]=h.split('/');
  const v=document.getElementById('view');v.innerHTML=(R[p]||R.home)(a);
  document.getElementById('ttl').textContent=p==='t'?'候補生':titles[p]||titles.home;
@@ -244,7 +244,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)
  const hc=e.target.closest('[data-hc]');if(hc){const c=S.coll[+hc.dataset.hc];if(c){hitoShow(tr(c.t),c.l,c.d||dLabel(0).split(' ')[0])}return}
  if(e.target.closest('#reset')){S.spinUsed=0;save();rerender();return}
  if(e.target.closest('#copy')){try{navigator.clipboard.writeText('SORA-7Q2K')}catch(_){}toast('コピーしました');return}
- if(e.target.closest('#share')){const u='https://line.me/R/share?text='+encodeURIComponent('デビュー前のアイドルを無料で応援できるよ！紹介コード SORA-7Q2K でガチャ+1回 '+location.href.split('#')[0]);window.open(u,'_blank');return}
+ if(e.target.closest('#share')){const u='https://line.me/R/share?text='+encodeURIComponent('デビュー前のアイドルを無料で応援できる「Myエール」！紹介コード SORA-7Q2K でガチャ+1回 '+location.href.split('#')[0]);window.open(u,'_blank');return}
  if(e.target.closest('#fakeinv')){S.invited++;S.bonus++;save();toast('紹介ありがとう！ガチャ+1回');rerender();return}
  if(e.target.closest('#wipe')){S={oshi:[],yell:{},staffYell:{},spinDay:'',spinUsed:0,bonus:0,coll:[],sent:0,invited:0};save();location.hash='#home';rerender();return}
  if(e.target.closest('#mclose')){document.getElementById('modal').classList.remove('on');rerender();return}
@@ -277,7 +277,7 @@ async function hitoDraw(t,txt,shape,dateStr){
  x.fillStyle='#2A1F2D';lines.forEach((l,i)=>x.fillText(l,S/2,by+22+lh/2+i*lh));
  const ny=by+bh+(R?40:44);x.font=`900 ${R?30:34}px ${F}`;x.fillStyle='#2A1F2D';x.fillText(t.name,S/2,ny);
  x.font=`500 ${R?18:20}px 'Noto Sans JP',sans-serif`;x.fillStyle='#6B5F70';x.fillText(`${t.agency}・デビュー前 ${dateStr}`,S/2,ny+(R?32:36));
- x.font=`700 18px 'Noto Sans JP',sans-serif`;x.fillStyle='#C2335F';x.fillText('アイドル発掘応援LINE（仮）',S/2,R?S-64:S-34);
+ x.font=`700 18px 'Noto Sans JP',sans-serif`;x.fillStyle='#C2335F';x.fillText('Myエール',S/2,R?S-64:S-34);
  x.restore();return c}
 async function hitoSave(c,name,msgEl){const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],name,{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
