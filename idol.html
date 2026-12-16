@@ -111,6 +111,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .modal img.hito.rd{border-radius:50%}
 .sv{display:flex;gap:8px;margin-top:6px}
 .sv .btn{flex:1}
+.since{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#FFE3EE,#EDE3FB);color:#6A1456;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;margin-top:10px}
+.since b{color:#C2335F}
 .banner{background:var(--lavl);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:#4A3A72;margin-bottom:12px}
 </style>
 </head>
@@ -153,8 +155,11 @@ const D=[
 ];
 const PRIZES=['サイン入りポストカード','ライブ招待（ペア）','限定スマホ壁紙','直筆メッセージカード'];
 const K='idolDemoV1';
-let S={oshi:[],yell:{},staffYell:{},spinDay:'',spinUsed:0,bonus:0,coll:[],sent:0,invited:0};
+let S={oshiDate:{},oshi:[],yell:{},staffYell:{},spinDay:'',spinUsed:0,bonus:0,coll:[],sent:0,invited:0};
 try{const v=localStorage.getItem(K); if(v) S=Object.assign(S,JSON.parse(v));}catch(e){}
+if(!S.oshiDate)S.oshiDate={};
+const ymd=d=>d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+function oshiSince(id){const v=S.oshiDate[id];if(!v)return '';const t=tr(id);const a=new Date(v.replace(/\//g,'-')+'T00:00:00'),b=new Date(t.debut+'T00:00:00');const n=Math.round((b-a)/864e5);return {date:v,before:n}}
 function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dLabel(ago){const d=new Date();d.setDate(d.getDate()-ago);return (d.getMonth()+1)+'/'+d.getDate()+(ago===0?' 今日':ago===1?' 昨日':'')}
@@ -181,7 +186,7 @@ const R={
   return `<div class="prof"><img src="${t.img}" alt="${esc(t.name)}"><div class="nm">${esc(t.name)}</div><div class="ag">${esc(t.agency)}</div>
   <div class="count"><div><b>あと${daysTo(t.debut)}日</b><span>デビュー予定 ${t.debut.slice(5).replace('-','/')}</span></div><div><b>${ds.length}件</b><span>日記</span></div></div>
   <p class="note" style="margin:6px 8px 12px;font-size:13px;color:var(--ink)">${esc(t.pr)}</p>
-  <button class="btn ${isOshi(id)?'oshi-on':''}" data-o="${id}">${isOshi(id)?'推し中（タップで解除）':'推しにする'}</button></div>
+  <button class="btn ${isOshi(id)?'oshi-on':''}" data-o="${id}">${isOshi(id)?'推し中（タップで解除）':'推しにする'}</button>${(()=>{const o=oshiSince(id);return o?`<div><span class="since">推し登録日 <b>${o.date}</b>・デビューの${o.before}日前から</span></div>`:'<p class="note" style="margin-top:8px">推しにすると、登録した日付が「古参の証」として残ります</p>'})()}</div>
   <div class="page" style="padding-top:0"><div class="h2">${esc(t.name.split(' ')[1]||t.name)}の日記</div>${ds.map(d=>diaryCard(d)).join('')}</div>`},
  diary(){const mine=D.filter(d=>isOshi(d.t));const list=(mine.length?mine:D).slice().sort((a,b)=>a.ago-b.ago);
   return `<div class="page">${mine.length?'':'<div class="banner">推しを登録すると、推しの日記だけが並びます。いまは全員の日記を表示中。</div>'}
@@ -208,7 +213,7 @@ const R={
   <div class="h2">これまでの紹介</div><div class="card" style="padding:14px;display:flex;align-items:center;justify-content:space-between"><span>紹介した人数</span><b style="font-size:22px;color:var(--pinkd)">${S.invited}人</b></div>
   <button class="btn ghost wide" id="fakeinv" style="margin-top:12px">デモ用：友だちが登録したことにする</button></div>`},
  me(){const os=S.oshi.map(tr).filter(Boolean);return `<div class="page">
-  <div class="h2" style="margin-top:4px">マイ推し</div>${os.length?os.map(t=>`<a class="card tr" href="#t/${t.id}" style="color:inherit;text-decoration:none"><img src="${t.img}" alt=""><div class="info"><div class="nm">${esc(t.name)}</div><div class="ag">${esc(t.agency)}</div><div class="db">デビューまで あと${daysTo(t.debut)}日</div></div></a>`).join(''):'<p class="note">まだ推しがいません。「さがす」から推しを登録しよう。</p>'}
+  <div class="h2" style="margin-top:4px">マイ推し</div>${os.length?os.map(t=>`<a class="card tr" href="#t/${t.id}" style="color:inherit;text-decoration:none"><img src="${t.img}" alt=""><div class="info"><div class="nm">${esc(t.name)}</div><div class="ag">${esc(t.agency)}</div><div class="db">デビューまで あと${daysTo(t.debut)}日</div>${(()=>{const o=oshiSince(t.id);return o?`<div><span class="since" style="margin-top:6px;white-space:nowrap">推し登録 <b>${o.date}</b>〜</span></div>`:''})()}</div></a>`).join(''):'<p class="note">まだ推しがいません。「さがす」から推しを登録しよう。</p>'}
   <div class="h2">わたしの応援</div><div class="card" style="padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:6px">
    <div><b style="font-size:22px;color:var(--pinkd)">${Object.keys(S.yell).length}</b><div class="cnt">送ったエール</div></div>
    <div><b style="font-size:22px;color:var(--pinkd)">${S.coll.length}</b><div class="cnt">ガチャ</div></div>
@@ -237,7 +242,7 @@ function render(){const h=(location.hash||'#home').slice(1);const [p,a]=h.split(
  document.querySelectorAll('.tabs a').forEach(x=>x.classList.toggle('on',x.dataset.t===(p==='t'?'home':p==='admin'?'me':p)));
  window.scrollTo(0,0)}
 document.getElementById('back').onclick=()=>history.length>1?history.back():(location.hash='#home');
-document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){const id=o.dataset.o;if(isOshi(id)){S.oshi=S.oshi.filter(x=>x!==id);toast('推しを解除しました')}else{S.oshi.push(id);toast('推しに登録しました')}save();rerender();return}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){const id=o.dataset.o;if(isOshi(id)){S.oshi=S.oshi.filter(x=>x!==id);delete S.oshiDate[id];toast('推しを解除しました')}else{S.oshi.push(id);S.oshiDate[id]=ymd(new Date());toast('推しに登録しました（'+S.oshiDate[id]+'）')}save();rerender();return}
  const y=e.target.closest('[data-y]');if(y){const id=y.dataset.y,staff=y.dataset.m==='staff';const bag=staff?S.staffYell:S.yell;if(bag[id]){toast('今日はもうエール済みです');return}bag[id]=1;save();toast(staff?'裏方としてエールを送りました':'エールを送りました');rerender();return}
  if(e.target.closest('#spin'))return spin();
  const hs=e.target.closest('[data-hs]');if(hs&&HITO){(async()=>{const sh=hs.dataset.hs;if(!HITO[sh==='round'?'rd':'sq'])HITO[sh==='round'?'rd':'sq']=await hitoDraw(HITO.t,HITO.l,sh,HITO.d);const cv=HITO[sh==='round'?'rd':'sq'];const im=document.getElementById('hitoImg');if(im){im.src=cv.toDataURL('image/png');im.classList.toggle('rd',sh==='round')}hitoSave(cv,`hitokoto_${HITO.t.id}_${sh}.png`,document.getElementById('hitoMsg'))})();return}
@@ -246,7 +251,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)
  if(e.target.closest('#copy')){try{navigator.clipboard.writeText('SORA-7Q2K')}catch(_){}toast('コピーしました');return}
  if(e.target.closest('#share')){const u='https://line.me/R/share?text='+encodeURIComponent('デビュー前のアイドルを無料で応援できる「Myエール」！紹介コード SORA-7Q2K でガチャ+1回 '+location.href.split('#')[0]);window.open(u,'_blank');return}
  if(e.target.closest('#fakeinv')){S.invited++;S.bonus++;save();toast('紹介ありがとう！ガチャ+1回');rerender();return}
- if(e.target.closest('#wipe')){S={oshi:[],yell:{},staffYell:{},spinDay:'',spinUsed:0,bonus:0,coll:[],sent:0,invited:0};save();location.hash='#home';rerender();return}
+ if(e.target.closest('#wipe')){S={oshiDate:{},oshi:[],yell:{},staffYell:{},spinDay:'',spinUsed:0,bonus:0,coll:[],sent:0,invited:0};save();location.hash='#home';rerender();return}
  if(e.target.closest('#mclose')){document.getElementById('modal').classList.remove('on');rerender();return}
 });
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -277,6 +282,7 @@ async function hitoDraw(t,txt,shape,dateStr){
  x.fillStyle='#2A1F2D';lines.forEach((l,i)=>x.fillText(l,S/2,by+22+lh/2+i*lh));
  const ny=by+bh+(R?40:44);x.font=`900 ${R?30:34}px ${F}`;x.fillStyle='#2A1F2D';x.fillText(t.name,S/2,ny);
  x.font=`500 ${R?18:20}px 'Noto Sans JP',sans-serif`;x.fillStyle='#6B5F70';x.fillText(`${t.agency}・デビュー前 ${dateStr}`,S/2,ny+(R?32:36));
+ const os=oshiSince(t.id);if(os){x.font=`700 ${R?18:20}px 'Noto Sans JP',sans-serif`;x.fillStyle='#6A1456';x.fillText(`推し登録 ${os.date}〜（デビュー${os.before}日前から）`,S/2,ny+(R?58:66))}
  x.font=`700 18px 'Noto Sans JP',sans-serif`;x.fillStyle='#C2335F';x.fillText('Myエール',S/2,R?S-64:S-34);
  x.restore();return c}
 async function hitoSave(c,name,msgEl){const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],name,{type:'image/png'});
