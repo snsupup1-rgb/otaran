@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myエール 運営画面（デモ）</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#E8487D;--pinkd:#C2335F;--pinkl:#FFF1F6;--lav:#7B61C9;--lavl:#F4F0FC;--plum:#6A1456;--ink:#2A1F2D;--sub:#6B5F70;--line:#EEE4EA;--bg:#FAF6F9;--ok:#1E6B3A;--okl:#E6F4EA;--warn:#8A2A0A;--warnl:#FFE3D6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans JP',system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 220px;max-width:240px;background:#fff;border-right:1px solid var(--line);padding:18px 14px}
+.side .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.side .brand img{width:36px;height:36px}
+.side .brand b{font-family:'Zen Maru Gothic',sans-serif;font-size:20px;color:var(--plum)}
+.side .role{font-size:12px;color:var(--sub);margin:0 0 16px 46px}
+.nav button{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:700;color:var(--sub);text-align:left;min-height:44px}
+.nav button.on{background:var(--pinkl);color:var(--pinkd)}
+.nav .badge{margin-left:auto;background:var(--pink);color:#fff;font-size:11px;border-radius:10px;padding:1px 7px}
+.demo{margin-top:18px;font-size:11px;font-weight:700;color:#7A5410;background:#FFF1D6;border-radius:8px;padding:6px 8px;line-height:1.5}
+.main{flex:999 1 560px;min-width:0;padding:22px 24px 40px}
+h1{font-family:'Zen Maru Gothic',sans-serif;font-size:24px;margin:0 0 4px}
+.lead{font-size:13px;color:var(--sub);margin:0 0 18px}
+h2{font-family:'Zen Maru Gothic',sans-serif;font-size:17px;margin:22px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi .l{font-size:12px;color:var(--sub);font-weight:700}
+.kpi .v{font-family:'Zen Maru Gothic',sans-serif;font-size:28px;font-weight:900;margin-top:4px}
+.kpi .d{font-size:12px;color:var(--ok);font-weight:700}
+.kpi .d.dn{color:var(--warn)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{font-size:11px;color:var(--sub);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.tag.ok{background:var(--okl);color:var(--ok)}
+.tag.warn{background:var(--warnl);color:var(--warn)}
+.tag.trial{background:var(--lavl);color:var(--lav)}
+.tag.wait{background:#FFF1D6;color:#7A5410}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;font-size:12.5px;padding:6px 14px;min-height:34px;background:var(--pink);color:#fff}
+.btn.ghost{background:#fff;color:var(--pinkd);border:1.5px solid #F3C4D6}
+.btn.lav{background:var(--lav)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:10px;font-size:13px}
+.bar .t{height:14px;border-radius:7px;background:#F3EAF0;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:7px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:6px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--sub)}
+.cols span.c{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--pink)}
+.cols b{font-size:11px;color:var(--ink)}
+.list .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.list .it .tx{flex:1;min-width:0;font-size:13px;line-height:1.6}
+.list .it .tx small{display:block;color:var(--sub);font-size:11.5px}
+.list img{width:36px;height:36px;border-radius:18px;object-fit:cover;flex:none}
+.note{font-size:12px;color:var(--sub);line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;border-radius:999px;padding:9px 16px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:700px){.side{max-width:none;flex-basis:100%;min-width:0;width:100%;overflow:hidden;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{width:auto;white-space:nowrap}.main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="side">
+ <div class="brand"><img src="idol_myyell_icon.png" alt=""><b>Myエール</b></div>
+ <p class="role">運営画面（BizLab）</p>
+ <nav class="nav" id="nav"></nav>
+ <div class="demo">デモ・数字はすべて架空です</div>
+ <p class="note" style="margin-top:12px"><a href="idol.html" style="color:var(--pinkd)">ファン用の画面を見る</a></p>
+</aside>
+<main class="main" id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const AG=[
+ {id:'a1',name:'HIKARIZE',plan:'契約中',tr:6,fans:1284,yell:5320,diary:96,prize:12,since:'2026/11'},
+ {id:'a2',name:'STELLA BOX',plan:'契約中',tr:4,fans:842,yell:3110,diary:88,prize:5,since:'2026/11'},
+ {id:'a3',name:'LUMINA PRO',plan:'お試し',tr:3,fans:216,yell:740,diary:71,prize:2,since:'2026/12'},
+ {id:'a4',name:'NOVA STAGE',plan:'お試し',tr:2,fans:94,yell:260,diary:50,prize:0,since:'2026/12'}
+];
+const TR=[
+ {n:'天野 ソラ',a:'HIKARIZE',img:'idol_t1.webp',deb:'02/14',oshi:412,yell:1780,last:0},
+ {n:'七瀬 ハル',a:'HIKARIZE',img:'idol_t2.webp',deb:'02/14',oshi:388,yell:1655,last:0},
+ {n:'早瀬 リク',a:'STELLA BOX',img:'idol_t3.webp',deb:'03/21',oshi:206,yell:820,last:1},
+ {n:'月島 ユウ',a:'STELLA BOX',img:'idol_t4.webp',deb:'03/21',oshi:174,yell:640,last:3},
+ {n:'白石 カイ',a:'LUMINA PRO',img:'idol_t1.webp',deb:'04/05',oshi:92,yell:310,last:0},
+ {n:'朝比奈 レン',a:'NOVA STAGE',img:'idol_t3.webp',deb:'04/26',oshi:41,yell:120,last:4}
+];
+let CHK=[
+ {id:1,k:'ひとこと',who:'天野 ソラ',a:'HIKARIZE',img:'idol_t1.webp',tx:'今日も見にきてくれてありがとう。明日もがんばれそう！',st:'事務所チェック済み'},
+ {id:2,k:'ひとこと',who:'早瀬 リク',a:'STELLA BOX',img:'idol_t3.webp',tx:'日記を読んでくれる人がいるの、うれしいです。',st:'事務所チェック済み'},
+ {id:3,k:'日記の通報',who:'月島 ユウ',a:'STELLA BOX',img:'idol_t4.webp',tx:'ファンから「個人が特定できる場所が写っている」と通報あり',st:'確認が必要'},
+ {id:4,k:'新しい事務所',who:'NOVA STAGE',a:'お試し申込',img:'idol_myyell_icon.png',tx:'候補生2名で申込。景品の登録がまだです',st:'確認が必要'}
+];
+let PRZ=[
+ {who:'ファン No.0213',p:'サイン入りポストカード',a:'HIKARIZE',st:'発送待ち'},
+ {who:'ファン No.1048',p:'ライブ招待（ペア）',a:'STELLA BOX',st:'発送待ち'},
+ {who:'ファン No.0077',p:'限定スマホ壁紙',a:'HIKARIZE',st:'送付済み'}
+];
+const tabs=[['home','ダッシュボード'],['ag','事務所'],['tr','候補生'],['chk','チェック'],['prize','ガチャ・景品'],['msg','配信']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('ja-JP');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+let cur='home';
+function nav(){const waits=CHK.filter(c=>c.st!=='承認済み').length;$('nav').innerHTML=tabs.map(([k,l])=>`<button class="${cur===k?'on':''}" data-t="${k}">${l}${k==='chk'&&waits?`<span class="badge">${waits}</span>`:''}</button>`).join('')}
+const sum=f=>AG.reduce((a,x)=>a+f(x),0);
+const V={
+home(){const fans=sum(a=>a.fans);const days=[['12/10',96],['12/11',120],['12/12',134],['12/13',188],['12/14',240],['12/15',212],['12/16',265]];const mx=Math.max(...days.map(d=>d[1]));
+ const src=[['紹介コード',41,'#E8487D'],['配信のQR',27,'#7B61C9'],['事務所のSNS',18,'#C76FB0'],['友だち追加広告',10,'#9A6BCB'],['その他',4,'#C9BFD0']];
+ return `<h1>ダッシュボード</h1><p class="lead">Myエール全体のようす（2026/12/16時点・架空）</p>
+ <div class="kpis">
+  <div class="kpi"><div class="l">登録ファン</div><div class="v">${fmt(fans)}</div><div class="d">今週 +1,255</div></div>
+  <div class="kpi"><div class="l">今日開いた人</div><div class="v">1,486</div><div class="d">登録の61%</div></div>
+  <div class="kpi"><div class="l">今日のエール</div><div class="v">3,912</div><div class="d">昨日より +8%</div></div>
+  <div class="kpi"><div class="l">候補生</div><div class="v">${sum(a=>a.tr)}人</div><div class="d">${AG.length}社</div></div>
+  <div class="kpi"><div class="l">紹介で増えた人</div><div class="v">998</div><div class="d">全体の41%</div></div>
+  <div class="kpi"><div class="l">今月の配信費（見込み）</div><div class="v">¥42,000</div><div class="d dn">先月より +¥15,000</div></div>
+ </div>
+ <div class="row2" style="margin-top:14px">
+  <div class="card"><h2 style="margin-top:0">新しいファン（7日間）</h2><div class="cols">${days.map(d=>`<div><b>${d[1]}</b><span class="c" style="height:${Math.round(d[1]/mx*100)}px"></span>${d[0]}</div>`).join('')}</div></div>
+  <div class="card"><h2 style="margin-top:0">ファンがどこから来たか</h2><div class="bars">${src.map(s=>`<div class="bar"><span>${s[0]}</span><span class="t"><i style="width:${s[1]*2}%;background:${s[2]}"></i></span><b>${s[1]}%</b></div>`).join('')}</div><p class="note" style="margin-top:10px">紹介コードがいちばん多い。広告は少しで足りている</p></div>
+ </div>
+ <h2>今すぐ見てほしいこと</h2>
+ <div class="card list">
+  <div class="it"><span class="tag warn">日記が止まり中</span><div class="tx">月島 ユウ（STELLA BOX）・朝比奈 レン（NOVA STAGE）<small>3日以上日記がありません。事務所に声かけをお願いしましょう</small></div><button class="btn ghost" data-go="tr">見る</button></div>
+  <div class="it"><span class="tag wait">チェック待ち</span><div class="tx">ひとこと・通報・新しい事務所 ${CHK.filter(c=>c.st!=='承認済み').length}件</div><button class="btn ghost" data-go="chk">見る</button></div>
+  <div class="it"><span class="tag wait">景品</span><div class="tx">発送待ち ${PRZ.filter(p=>p.st==='発送待ち').length}件<small>NOVA STAGE は景品の登録がまだです</small></div><button class="btn ghost" data-go="prize">見る</button></div>
+ </div>`},
+ag(){return `<h1>事務所</h1><p class="lead">Myエールに参加している事務所（架空）</p>
+ <div class="card tw"><table><tr><th>事務所</th><th>プラン</th><th>候補生</th><th>推し登録したファン</th><th>今週のエール</th><th>日記の更新率</th><th>景品の残り</th><th></th></tr>
+ ${AG.map(a=>`<tr><td><b>${esc(a.name)}</b><br><span class="note">${a.since}〜</span></td><td><span class="tag ${a.plan==='契約中'?'ok':'trial'}">${a.plan}</span></td><td>${a.tr}人</td><td>${fmt(a.fans)}</td><td>${fmt(a.yell)}</td><td>${a.diary}% ${a.diary<75?'<span class="tag warn">低め</span>':''}</td><td>${a.prize}個 ${a.prize<3?'<span class="tag warn">少ない</span>':''}</td><td><button class="btn ghost" data-msg="${esc(a.name)}にお知らせを送りました（デモ）">連絡</button></td></tr>`).join('')}
+ </table></div>
+ <p class="note" style="margin-top:10px">事務所どうしの数字は、運営だけが見られます。ファンや他社には見えません。</p>
+ <button class="btn" style="margin-top:6px" data-msg="招待リンクを作りました（デモ）">＋ 事務所を招待</button>`},
+tr(){return `<h1>候補生</h1><p class="lead">全事務所の候補生（架空）</p>
+ <div class="card tw"><table><tr><th>候補生</th><th>事務所</th><th>デビュー予定</th><th>推し登録</th><th>エール（累計）</th><th>最後の日記</th><th></th></tr>
+ ${TR.map(t=>`<tr><td style="display:flex;align-items:center;gap:8px"><img src="${t.img}" alt="" style="width:32px;height:32px;border-radius:16px"><b>${esc(t.n)}</b></td><td>${esc(t.a)}</td><td>${t.deb}</td><td>${fmt(t.oshi)}</td><td>${fmt(t.yell)}</td><td>${t.last===0?'今日':t.last+'日前'} ${t.last>=3?'<span class="tag warn">止まり中</span>':'<span class="tag ok">順調</span>'}</td><td>${t.last>=3?`<button class="btn lav" data-msg="${esc(t.a)}に声かけをお願いしました（デモ）">事務所に連絡</button>`:''}</td></tr>`).join('')}
+ </table></div>`},
+chk(){return `<h1>チェック</h1><p class="lead">ひとこと・通報・新しい事務所。運営が最後に確認します</p>
+ <div class="card list">${CHK.map(c=>`<div class="it"><img src="${c.img}" alt=""><div class="tx"><span class="tag ${c.st==='承認済み'?'ok':c.st==='確認が必要'?'warn':'wait'}">${c.k}・${c.st}</span><br>${esc(c.tx)}<small>${esc(c.who)}（${esc(c.a)}）</small></div>${c.st==='承認済み'?'':`<button class="btn" data-ok="${c.id}">OK</button><button class="btn ghost" data-ng="${c.id}">差し戻し</button>`}</div>`).join('')}</div>
+ <p class="note" style="margin-top:10px">ひとことは「事務所チェック → 運営チェック」の2段階でガチャに入ります。</p>`},
+prize(){return `<h1>ガチャ・景品</h1><p class="lead">今日の当たり：14件（架空）・当たりの確率 15%</p>
+ <div class="row2"><div class="card"><h2 style="margin-top:0">事務所ごとの景品の残り</h2><div class="bars">${AG.map(a=>`<div class="bar"><span>${esc(a.name)}</span><span class="t"><i style="width:${Math.min(100,a.prize*8)}%;background:${a.prize<3?'#E0784F':'#7B61C9'}"></i></span><b>${a.prize}個</b></div>`).join('')}</div></div>
+ <div class="card list"><h2 style="margin-top:0">当選者への発送</h2>${PRZ.map((p,i)=>`<div class="it"><div class="tx"><b>${esc(p.p)}</b><small>${esc(p.who)}・${esc(p.a)}が用意</small></div>${p.st==='発送待ち'?`<button class="btn" data-ship="${i}">発送済みにする</button>`:'<span class="tag ok">送付済み</span>'}</div>`).join('')}</div></div>`},
+msg(){return `<h1>配信</h1><p class="lead">公式LINEのお知らせ。配信費をおさえるため、通知は週2〜3回にしぼります</p>
+ <div class="kpis"><div class="kpi"><div class="l">今月の配信</div><div class="v">9回</div></div><div class="kpi"><div class="l">配信費（見込み）</div><div class="v">¥42,000</div></div><div class="kpi"><div class="l">開封率</div><div class="v">72%</div></div></div>
+ <h2>予約中のお知らせ</h2><div class="card list">
+  <div class="it"><span class="tag wait">12/18 20:00</span><div class="tx">今週の日記まとめ（推しの日記が3件更新）<small>推し登録している人だけに送る</small></div><button class="btn ghost" data-msg="内容を開きました（デモ）">編集</button></div>
+  <div class="it"><span class="tag wait">12/20 12:00</span><div class="tx">週末だけガチャ2回キャンペーン<small>全員に送る</small></div><button class="btn ghost" data-msg="内容を開きました（デモ）">編集</button></div>
+ </div><button class="btn" style="margin-top:12px" data-msg="新しいお知らせを作りました（デモ）">＋ お知らせを作る</button>`}
+};
+function render(){nav();$('view').innerHTML=V[cur]();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){cur=b.dataset.t;render();return}
+ if(b.dataset.go){cur=b.dataset.go;render();return}
+ if(b.dataset.msg){toast(b.dataset.msg);return}
+ if(b.dataset.ok){const c=CHK.find(x=>x.id==b.dataset.ok);c.st='承認済み';toast('OKにしました');render();return}
+ if(b.dataset.ng){CHK=CHK.filter(x=>x.id!=b.dataset.ng);toast('差し戻しました（事務所に通知）');render();return}
+ if(b.dataset.ship){PRZ[+b.dataset.ship].st='送付済み';toast('発送済みにしました');render();return}
+});
+render();
+</script>
+</body>
+</html>

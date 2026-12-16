@@ -221,6 +221,7 @@ const R={
    <div><b style="font-size:22px;color:var(--pinkd)">${S.invited}</b><div class="cnt">紹介</div></div></div>
   <div class="h2">関係者のかたへ</div>
   <a class="card tr" href="#admin" style="color:inherit;text-decoration:none"><div class="info"><div class="nm">事務所・裏方の画面（デモ）</div><div class="ag">日記の止まり・エールの数・裏方エール</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  <a class="card tr" href="idol_ops.html" style="color:inherit;text-decoration:none"><div class="info"><div class="nm">運営画面（BizLab）デモ</div><div class="ag">全事務所・候補生・チェック・景品・配信</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
   <button class="btn ghost sm" id="wipe" style="margin-top:8px">デモをはじめから</button></div>`},
  admin(){const row=t=>{const ds=D.filter(d=>d.t===t.id);const last=Math.min(...ds.map(d=>d.ago));const fan=ds.reduce((a,d)=>a+fanCount(d),0),st=ds.reduce((a,d)=>a+staffCount(d),0);
    return `<tr><td><b>${esc(t.name.split(' ')[1])}</b><br><span class="cnt">${esc(t.agency.replace('（架空）',''))}</span></td><td>${last===0?'今日':last+'日前'}<br>${last>=2?'<span class="warn">日記が止まり中</span>':'<span class="ok">順調</span>'}</td><td><b>${fan+st}</b></td></tr>`};
