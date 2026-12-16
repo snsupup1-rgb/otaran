@@ -107,6 +107,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;margin:4px 0 12px}
 .seg button{flex:1;border-radius:999px;padding:8px;font-size:13px;font-weight:700;color:var(--sub)}
 .seg button.on{background:var(--pink);color:#fff}
+.modal img.hito,.hito{width:100%;height:auto;max-width:300px;border-radius:18px;object-fit:contain;display:block;margin:6px auto 10px;box-shadow:0 6px 18px rgba(42,31,45,.18)}
+.modal img.hito.rd{border-radius:50%}
+.sv{display:flex;gap:8px;margin-top:6px}
+.sv .btn{flex:1}
 .banner{background:var(--lavl);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:#4A3A72;margin-bottom:12px}
 </style>
 </head>
@@ -130,13 +134,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const T=[
- {id:'t1',name:'天野 ソラ',agency:'HIKARIZE（架空）',debut:'2027-02-14',img:'idol_t1.webp',pr:'ダンス未経験からスタート。苦手なターンを毎日100回練習中。',
+ {id:'t1',col:'#B79CE8',name:'天野 ソラ',agency:'HIKARIZE（架空）',debut:'2027-02-14',img:'idol_t1.webp',pr:'ダンス未経験からスタート。苦手なターンを毎日100回練習中。',
   lines:['今日も見にきてくれてありがとう。明日もがんばれそう！','ターン、昨日より1回多く回れたよ。見ててね。','デビューの日、いちばん最初に手をふるね。']},
- {id:'t2',name:'七瀬 ハル',agency:'HIKARIZE（架空）',debut:'2027-02-14',img:'idol_t2.webp',pr:'歌が好きで、高音をのばすのが目標。ムードメーカー担当。',
+ {id:'t2',col:'#8FCBA8',name:'七瀬 ハル',agency:'HIKARIZE（架空）',debut:'2027-02-14',img:'idol_t2.webp',pr:'歌が好きで、高音をのばすのが目標。ムードメーカー担当。',
   lines:['エール見たよ！声が出るようになってきた気がする。','今日はちょっと失敗したけど、明日またリベンジ！','いつも応援ありがとう。ちゃんと届いてるよ。']},
- {id:'t3',name:'早瀬 リク',agency:'STELLA BOX（架空）',debut:'2027-03-21',img:'idol_t3.webp',pr:'人前で話すのが苦手。でも日記なら素直に書ける。',
+ {id:'t3',col:'#F4A7BF',name:'早瀬 リク',agency:'STELLA BOX（架空）',debut:'2027-03-21',img:'idol_t3.webp',pr:'人前で話すのが苦手。でも日記なら素直に書ける。',
   lines:['日記を読んでくれる人がいるの、うれしいです。','緊張しやすいけど、少しずつ慣れてきました。','デビューまで、いっしょに走ってください。']},
- {id:'t4',name:'月島 ユウ',agency:'STELLA BOX（架空）',debut:'2027-03-21',img:'idol_t4.webp',pr:'元サッカー部。体力には自信あり。表情の練習をがんばり中。',
+ {id:'t4',col:'#9FB8EE',name:'月島 ユウ',agency:'STELLA BOX（架空）',debut:'2027-03-21',img:'idol_t4.webp',pr:'元サッカー部。体力には自信あり。表情の練習をがんばり中。',
   lines:['笑顔の練習、鏡の前で100回やった！','体力だけは負けない。見ててください。','今日もエールありがとう。力になってます。']}
 ];
 const D=[
@@ -190,7 +194,7 @@ const R={
   <p class="note" style="margin-top:12px">当たり：景品（事務所が用意）／ハズレ：推しのひとこと<br>ひとことは事務所がチェックした言葉だけが出ます。</p>
   ${n?'':'<button class="btn ghost sm" id="reset" style="margin-top:6px">デモ用：回数を戻す</button>'}
  </div>
- <div class="h2">集めたひとこと・景品</div>${S.coll.length?`<div class="coll">${S.coll.slice().reverse().map(c=>{const t=tr(c.t);return `<div class="card it"><img src="${t.img}" alt=""><div>${c.p?`<b>当たり：${esc(c.p)}</b>`:`「${esc(c.l)}」`}<br><span class="cnt">${esc(t.name)}</span></div></div>`}).join('')}</div>`:'<p class="note">まだありません。ガチャを回してみよう。</p>'}</div>`},
+ <div class="h2">集めたひとこと・景品</div>${S.coll.length?`<div class="coll">${S.coll.map((c,i)=>[c,i]).reverse().map(([c,i])=>{const t=tr(c.t);return `<div class="card it"><img src="${t.img}" alt=""><div style="flex:1">${c.p?`<b>当たり：${esc(c.p)}</b>`:`「${esc(c.l)}」`}<br><span class="cnt">${esc(t.name)}</span></div>${c.p?'':`<button class="btn ghost sm" data-hc="${i}">画像</button>`}</div>`}).join('')}</div>`:'<p class="note">まだありません。ガチャを回してみよう。</p>'}</div>`},
  invite(){return `<div class="page"><div class="card" style="padding:16px">
   <div style="font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:20px">友だちを紹介して、ガチャ+1回</div>
   <p class="note" style="font-size:13px;color:var(--ink)">紹介した人も、された人も、ガチャが1回ふえます。</p>
@@ -236,6 +240,8 @@ document.getElementById('back').onclick=()=>history.length>1?history.back():(loc
 document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){const id=o.dataset.o;if(isOshi(id)){S.oshi=S.oshi.filter(x=>x!==id);toast('推しを解除しました')}else{S.oshi.push(id);toast('推しに登録しました')}save();rerender();return}
  const y=e.target.closest('[data-y]');if(y){const id=y.dataset.y,staff=y.dataset.m==='staff';const bag=staff?S.staffYell:S.yell;if(bag[id]){toast('今日はもうエール済みです');return}bag[id]=1;save();toast(staff?'裏方としてエールを送りました':'エールを送りました');rerender();return}
  if(e.target.closest('#spin'))return spin();
+ const hs=e.target.closest('[data-hs]');if(hs&&HITO){(async()=>{const sh=hs.dataset.hs;if(!HITO[sh==='round'?'rd':'sq'])HITO[sh==='round'?'rd':'sq']=await hitoDraw(HITO.t,HITO.l,sh,HITO.d);const cv=HITO[sh==='round'?'rd':'sq'];const im=document.getElementById('hitoImg');if(im){im.src=cv.toDataURL('image/png');im.classList.toggle('rd',sh==='round')}hitoSave(cv,`hitokoto_${HITO.t.id}_${sh}.png`,document.getElementById('hitoMsg'))})();return}
+ const hc=e.target.closest('[data-hc]');if(hc){const c=S.coll[+hc.dataset.hc];if(c){hitoShow(tr(c.t),c.l,c.d||dLabel(0).split(' ')[0])}return}
  if(e.target.closest('#reset')){S.spinUsed=0;save();rerender();return}
  if(e.target.closest('#copy')){try{navigator.clipboard.writeText('SORA-7Q2K')}catch(_){}toast('コピーしました');return}
  if(e.target.closest('#share')){const u='https://line.me/R/share?text='+encodeURIComponent('デビュー前のアイドルを無料で応援できるよ！紹介コード SORA-7Q2K でガチャ+1回 '+location.href.split('#')[0]);window.open(u,'_blank');return}
@@ -248,8 +254,40 @@ function spin(){if(!spinsLeft())return;const mc=document.getElementById('mc');co
  setTimeout(()=>{S.spinUsed++;const pool=S.oshi.length?S.oshi:T.map(t=>t.id);const t=tr(pool[Math.floor(Math.random()*pool.length)]);
   const win=Math.random()<0.15;let html;
   if(win){const p=PRIZES[Math.floor(Math.random()*PRIZES.length)];S.coll.push({t:t.id,p});html=`<span class="kind win">当たり！</span><img src="${t.img}" alt=""><div class="prize">${esc(p)}</div><p class="note">${esc(t.name)}から。景品は${esc(t.agency.replace('（架空）',''))}が用意します（デモ）</p>`}
-  else{const l=t.lines[Math.floor(Math.random()*t.lines.length)];S.coll.push({t:t.id,l});html=`<span class="kind msg">推しのひとこと</span><br><img src="${t.img}" alt=""><div class="say">「${esc(l)}」</div><p class="note">${esc(t.name)}</p>`}
+  else{const l=t.lines[Math.floor(Math.random()*t.lines.length)];const dd=dLabel(0).split(' ')[0];S.coll.push({t:t.id,l,d:dd});save();hitoShow(t,l,dd);return}
   save();document.getElementById('mbox').innerHTML=html+'<button class="btn wide" id="mclose" style="margin-top:10px">とじる</button>';document.getElementById('modal').classList.add('on')},1300)}
+
+const loadImg=src=>new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=src});
+function star4(x,cx,cy,r,c){x.save();x.fillStyle=c;x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx,cy,cx+r,cy);x.quadraticCurveTo(cx,cy,cx,cy+r);x.quadraticCurveTo(cx,cy,cx-r,cy);x.quadraticCurveTo(cx,cy,cx,cy-r);x.fill();x.restore()}
+function wrapJP(x,txt,maxW){const NG='」』）、。！？!?…ーっゃゅょ';const out=[];let line='';for(const ch of txt){const t=line+ch;if(x.measureText(t).width>maxW&&line){if(NG.includes(ch)&&line.length>1){out.push(line.slice(0,-1));line=line.slice(-1)+ch}else{out.push(line);line=ch}}else line=t}if(line)out.push(line);return out}
+async function hitoDraw(t,txt,shape,dateStr){
+ try{await document.fonts.load("900 40px 'Zen Maru Gothic'");await document.fonts.load("700 30px 'Noto Sans JP'")}catch(e){}
+ const S=720,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const R=shape==='round';
+ x.save();x.beginPath();if(R)x.arc(S/2,S/2,S/2,0,Math.PI*2);else x.roundRect(0,0,S,S,64);x.clip();
+ const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#FFE6F0');g.addColorStop(.55,'#FFF6FA');g.addColorStop(1,t.col+'88');x.fillStyle=g;x.fillRect(0,0,S,S);
+ x.globalAlpha=.35;x.fillStyle=t.col;x.beginPath();x.arc(S*.86,S*.14,150,0,Math.PI*2);x.fill();x.beginPath();x.arc(S*.08,S*.92,170,0,Math.PI*2);x.fill();x.globalAlpha=1;
+ [[.14,.2,16],[.84,.3,22],[.1,.55,12],[.9,.62,14],[.24,.88,10],[.74,.9,12]].forEach(([a,b,r])=>star4(x,S*a,S*b,r*1.4,'#FFFFFF'));
+ const F="'Zen Maru Gothic','Noto Sans JP',sans-serif";
+ const av=R?190:230,ay=R?78:96,ax=S/2;
+ try{const im=await loadImg(t.img.replace('.webp','_l.webp'));x.save();x.beginPath();x.arc(ax,ay+av/2,av/2,0,Math.PI*2);x.closePath();x.shadowColor='rgba(194,51,95,.25)';x.shadowBlur=24;x.fillStyle='#fff';x.fill();x.clip();x.drawImage(im,ax-av/2,ay,av,av);x.restore();
+  x.lineWidth=10;x.strokeStyle='#fff';x.beginPath();x.arc(ax,ay+av/2,av/2,0,Math.PI*2);x.stroke()}catch(e){}
+ x.font=`700 24px ${F}`;const lab='推しのひとこと';const lw=x.measureText(lab).width+40;x.fillStyle='#E8487D';x.beginPath();x.roundRect(ax-lw/2,ay+av-14,lw,44,22);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(lab,ax,ay+av+8);
+ const bx=R?110:52,bw=S-bx*2,by=ay+av+52;x.font=`900 ${R?34:38}px ${F}`;const lines=wrapJP(x,'「'+txt+'」',bw-60).slice(0,4);const lh=R?48:54;const bh=lines.length*lh+44;
+ x.save();x.shadowColor='rgba(42,31,45,.12)';x.shadowBlur=20;x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.roundRect(bx,by,bw,bh,30);x.fill();x.restore();
+ x.fillStyle='#2A1F2D';lines.forEach((l,i)=>x.fillText(l,S/2,by+22+lh/2+i*lh));
+ const ny=by+bh+(R?40:44);x.font=`900 ${R?30:34}px ${F}`;x.fillStyle='#2A1F2D';x.fillText(t.name,S/2,ny);
+ x.font=`500 ${R?18:20}px 'Noto Sans JP',sans-serif`;x.fillStyle='#6B5F70';x.fillText(`${t.agency}・デビュー前 ${dateStr}`,S/2,ny+(R?32:36));
+ x.font=`700 18px 'Noto Sans JP',sans-serif`;x.fillStyle='#C2335F';x.fillText('アイドル発掘応援LINE（仮）',S/2,R?S-64:S-34);
+ x.restore();return c}
+async function hitoSave(c,name,msgEl){const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],name,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('画像を保存しました');return}catch(e){}
+ if(msgEl)msgEl.textContent='保存できなかったときは、画像を長押しして保存してください。'}
+let HITO=null;
+async function hitoShow(t,l,dateStr){HITO={t,l,d:dateStr,sq:null,rd:null};
+ document.getElementById('mbox').innerHTML=`<span class="kind msg">推しのひとこと</span><img class="hito" id="hitoImg" alt="${esc(t.name)}のひとこと「${esc(l)}」"><div class="sv"><button class="btn" data-hs="square">四角で保存</button><button class="btn ghost" data-hs="round">丸で保存</button></div><p class="note" id="hitoMsg" style="margin:8px 0 0">待ち受けやキーホルダーのアプリに使えます</p><button class="btn ghost wide" id="mclose" style="margin-top:10px">とじる</button>`;
+ document.getElementById('modal').classList.add('on');
+ HITO.sq=await hitoDraw(t,l,'square',dateStr);const im=document.getElementById('hitoImg');if(im)im.src=HITO.sq.toDataURL('image/png')}
 window.addEventListener('hashchange',render);render();
 </script>
 </body>
