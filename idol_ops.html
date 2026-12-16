@@ -44,7 +44,7 @@ tr:last-child td{border-bottom:0}
 .tag.warn{background:var(--warnl);color:var(--warn)}
 .tag.trial{background:var(--lavl);color:var(--lav)}
 .tag.wait{background:#FFF1D6;color:#7A5410}
-.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;font-size:12.5px;padding:6px 14px;min-height:34px;background:var(--pink);color:#fff}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;font-size:12.5px;padding:6px 14px;min-height:34px;background:var(--pink);color:#fff}
 .btn.ghost{background:#fff;color:var(--pinkd);border:1.5px solid #F3C4D6}
 .btn.lav{background:var(--lav)}
 .bars{display:flex;flex-direction:column;gap:10px}
@@ -104,7 +104,17 @@ let PRZ=[
  {who:'ファン No.1048',p:'ライブ招待（ペア）',a:'STELLA BOX',st:'発送待ち'},
  {who:'ファン No.0077',p:'限定スマホ壁紙',a:'HIKARIZE',st:'送付済み'}
 ];
-const tabs=[['home','ダッシュボード'],['ag','事務所'],['tr','候補生'],['chk','チェック'],['prize','ガチャ・景品'],['msg','配信']];
+const tabs=[['home','ダッシュボード'],['ag','事務所'],['tr','候補生'],['chk','チェック'],['prize','ガチャ・景品'],['tk','チケット台帳'],['msg','配信']];
+let TKF=[
+ {no:'MY-2841-0937',ag:'HIKARIZE',p:'サイン入りポストカード',t:'天野 ソラ',fan:'みゆ（LINE名）',date:'2026/12/14',exp:'2027/02/12',used:true},
+ {no:'MY-6603-1288',ag:'HIKARIZE',p:'ライブ招待（ペア）',t:'七瀬 ハル',fan:'さくら（LINE名）',date:'2026/12/15',exp:'2027/02/13',used:false},
+ {no:'MY-0175-5542',ag:'STELLA BOX',p:'直筆メッセージカード',t:'早瀬 リク',fan:'あや（LINE名）',date:'2026/12/15',exp:'2027/02/13',used:false},
+ {no:'MY-9320-4416',ag:'STELLA BOX',p:'限定スマホ壁紙',t:'月島 ユウ',fan:'ゆい（LINE名）',date:'2026/12/16',exp:'2027/02/14',used:false},
+ {no:'MY-4458-7061',ag:'LUMINA PRO',p:'サイン入りポストカード',t:'白石 カイ',fan:'まな（LINE名）',date:'2026/12/16',exp:'2027/02/14',used:false}
+];
+const TRN={t1:'天野 ソラ',t2:'七瀬 ハル',t3:'早瀬 リク',t4:'月島 ユウ'};
+function myTickets(){try{const v=JSON.parse(localStorage.getItem('idolDemoV1')||'{}');return (v.tickets||[]).map(k=>({no:k.no,ag:k.ag,p:k.p,t:TRN[k.t]||k.t,fan:'あなた（このスマホ）',date:k.date,exp:k.exp,used:!!k.used,mine:true}))}catch(e){return []}}
+let TKAG='すべて';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>n.toLocaleString('ja-JP');
@@ -150,6 +160,14 @@ chk(){return `<h1>チェック</h1><p class="lead">ひとこと・通報・新�
 prize(){return `<h1>ガチャ・景品</h1><p class="lead">今日の当たり：14件（架空）・当たりの確率 15%</p>
  <div class="row2"><div class="card"><h2 style="margin-top:0">事務所ごとの景品の残り</h2><div class="bars">${AG.map(a=>`<div class="bar"><span>${esc(a.name)}</span><span class="t"><i style="width:${Math.min(100,a.prize*8)}%;background:${a.prize<3?'#E0784F':'#7B61C9'}"></i></span><b>${a.prize}個</b></div>`).join('')}</div></div>
  <div class="card list"><h2 style="margin-top:0">当選者への発送</h2>${PRZ.map((p,i)=>`<div class="it"><div class="tx"><b>${esc(p.p)}</b><small>${esc(p.who)}・${esc(p.a)}が用意</small></div>${p.st==='発送待ち'?`<button class="btn" data-ship="${i}">発送済みにする</button>`:'<span class="tag ok">送付済み</span>'}</div>`).join('')}</div></div>`},
+
+tk(){const all=[...myTickets(),...TKF];const ags=['すべて',...AG.map(a=>a.name)];const list=all.filter(k=>TKAG==='すべて'||k.ag===TKAG);
+ return `<h1>チケット台帳</h1><p class="lead">ガチャの当たりチケット。事務所ごとにスプレッドシートへ記録されます（デモは画面とCSV）</p>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><label for="tkag" style="font-size:13px;font-weight:700">事務所</label><select id="tkag" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);min-height:40px">${ags.map(a=>`<option ${a===TKAG?'selected':''}>${esc(a)}</option>`).join('')}</select><button class="btn" id="csv">スプレッドシート用に保存（CSV）</button></div>
+ <div class="card tw"><table><tr><th>チケット番号</th><th>事務所</th><th>景品</th><th>推し</th><th>当たった人</th><th>当選日</th><th>有効期限</th><th>状態</th><th></th></tr>
+ ${list.map(k=>`<tr><td><b style="font-family:monospace;font-size:13.5px">${esc(k.no)}</b>${k.mine?' <span class="tag trial">このスマホ</span>':''}</td><td>${esc(k.ag)}</td><td>${esc(k.p)}</td><td>${esc(k.t)}</td><td>${esc(k.fan)}</td><td>${k.date}</td><td>${k.exp}</td><td>${k.used?'<span class="tag ok">使用済み</span>':'<span class="tag wait">未使用</span>'}</td><td>${k.used||k.mine?'':`<button class="btn ghost" data-use="${esc(k.no)}">使用済みにする</button>`}</td></tr>`).join('')||'<tr><td colspan="9">まだありません</td></tr>'}
+ </table></div>
+ <p class="note" style="margin-top:10px">本番では、当たりが出た瞬間に、その事務所のスプレッドシートへ「チケット番号・当たった人・景品・日付」が1行ずつ自動で追加されます。受け取りのときに番号で照合し、「使用済み」にします。</p>`},
 msg(){return `<h1>配信</h1><p class="lead">公式LINEのお知らせ。配信費をおさえるため、通知は週2〜3回にしぼります</p>
  <div class="kpis"><div class="kpi"><div class="l">今月の配信</div><div class="v">9回</div></div><div class="kpi"><div class="l">配信費（見込み）</div><div class="v">¥42,000</div></div><div class="kpi"><div class="l">開封率</div><div class="v">72%</div></div></div>
  <h2>予約中のお知らせ</h2><div class="card list">
@@ -164,8 +182,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.msg){toast(b.dataset.msg);return}
  if(b.dataset.ok){const c=CHK.find(x=>x.id==b.dataset.ok);c.st='承認済み';toast('OKにしました');render();return}
  if(b.dataset.ng){CHK=CHK.filter(x=>x.id!=b.dataset.ng);toast('差し戻しました（事務所に通知）');render();return}
+ if(b.dataset.use){const k=TKF.find(x=>x.no===b.dataset.use);if(k)k.used=true;toast('使用済みにしました');render();return}
+ if(b.id==='csv'){const all=[...myTickets(),...TKF].filter(k=>TKAG==='すべて'||k.ag===TKAG);const rows=[['チケット番号','事務所','景品','推し','当たった人','当選日','有効期限','状態'],...all.map(k=>[k.no,k.ag,k.p,k.t,k.fan,k.date,k.exp,k.used?'使用済み':'未使用'])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`チケット台帳_${TKAG}.csv`;document.body.appendChild(a);a.click();a.remove();toast('CSVを保存しました');return}
  if(b.dataset.ship){PRZ[+b.dataset.ship].st='送付済み';toast('発送済みにしました');render();return}
 });
+document.addEventListener('change',e=>{if(e.target.id==='tkag'){TKAG=e.target.value;render()}});
 render();
 </script>
 </body>
